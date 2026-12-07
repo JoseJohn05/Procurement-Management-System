@@ -28,6 +28,13 @@ $router->get('request_store',       \App\Controllers\RequestController::class, '
 $router->get('request_view',        \App\Controllers\RequestController::class, 'show');
 $router->get('request_decision_post', \App\Controllers\RequestController::class, 'decisionPost');
 $router->get('request_escalate_post', \App\Controllers\RequestController::class, 'escalatePost');
+$router->get('tenders',            \App\Controllers\TenderController::class, 'index');
+$router->get('tender_create',      \App\Controllers\TenderController::class, 'create');
+$router->get('tender_store',       \App\Controllers\TenderController::class, 'store');
+$router->get('tender_view',        \App\Controllers\TenderController::class, 'show');
+$router->get('tender_publish_post',\App\Controllers\TenderController::class, 'publishPost');
+$router->get('tender_bid_post',    \App\Controllers\TenderController::class, 'bidPost');
+$router->get('tender_close_post',  \App\Controllers\TenderController::class, 'closePost');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);
