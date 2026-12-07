@@ -42,6 +42,8 @@ $nav = [
     <header class="navbar navbar-light bg-white border-bottom px-3">
       <a class="navbar-brand d-md-none" href="<?= $base ?>index.php?route=dashboard">Procurement System</a>
       <div class="ms-auto d-flex align-items-center gap-3">
+        <?php $unread = \App\Services\NotificationService::unreadCount((int)$auth->id()); ?>
+        <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=notifications">Notifications <?php if ($unread): ?><span class="badge bg-danger"><?= $unread ?></span><?php endif; ?></a>
         <span class="small text-muted d-none d-sm-inline"><?= htmlspecialchars($auth->user()['name'] ?? '') ?> &middot; <?= htmlspecialchars($auth->user()['role_name'] ?? '') ?></span>
         <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=logout">Sign out</a>
       </div>

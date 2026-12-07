@@ -61,4 +61,4 @@ app/storage/              uploads and logs (git-ignored content)
 
 ## Remaining work
 
-Notifications centre UI, SLA/escalation cron job, PHPUnit test suite, user/technical manuals, and final polishing.
+PHPUnit unit tests, email sending via SMTP (currently in-app notifications), production HTTPS host, and user acceptance testing sign-off.

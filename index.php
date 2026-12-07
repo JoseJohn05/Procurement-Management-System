@@ -44,6 +44,9 @@ $router->get('order_view',         \App\Controllers\OrderController::class, 'sho
 $router->get('order_deliver_post', \App\Controllers\OrderController::class, 'deliverPost');
 $router->get('reports',            \App\Controllers\ReportController::class, 'index');
 $router->get('report_download',    \App\Controllers\ReportController::class, 'download');
+$router->get('notifications',      \App\Controllers\NotificationController::class, 'index');
+$router->get('notification_mark_read_post', \App\Controllers\NotificationController::class, 'markReadPost');
+$router->get('notification_mark_all_post',  \App\Controllers\NotificationController::class, 'markAllPost');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);

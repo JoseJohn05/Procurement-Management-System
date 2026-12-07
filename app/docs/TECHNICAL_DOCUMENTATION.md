@@ -1,0 +1,77 @@
+# Technical Documentation - Procurement Management System
+
+## Architecture
+
+Layered PHP application (Object-Oriented Methodology):
+
+- **Presentation:** Bootstrap 5 views in `app/views/`; front controller `index.php?route=...`.
+- **Application:** controllers in `app/src/Controllers/`, services in `app/src/Services/`, models in `app/src/Models/`, core infrastructure in `app/src/Core/`.
+- **Data:** MySQL database `ruth_procurement`; uploaded files under `app/storage/uploads/` (outside the web-visible `public` path).
+- **Integration:** optional Google Gemini API for rationale wording; optional scheduled CLI escalation job.
+
+Core classes: `App` (container/config/URL), `Database` (PDO singleton), `Auth` (sessions, RBAC), `Router`, `Controller` (views, CSRF, redirects), `Model` (basic CRUD).
+
+OOM principles: `User` is the parent of role-specific users (inheritance); `Supplier`, `ProcurementRequest`, `Budget`, `Bid`, `PurchaseOrder` encapsulate their data behind methods; `Approver`/`Notifiable` responsibilities are implemented by service interfaces/classes (polymorphism).
+
+## Environment
+
+- XAMPP with Apache, MySQL and PHP 8.2.
+- Use `C:\xampp\php\php.exe` for CLI scripts (the system PHP 8.5 CLI lacks `pdo_mysql`).
+- No Composer dependencies are required.
+
+## Installation
+
+1. Start Apache and MySQL in XAMPP.
+2. Create the database and import `app/database/schema.sql` then `app/database/seed.sql`.
+3. Copy `app/config/config.example.php` to `app/config/config.local.php` and edit credentials / app URL / LLM settings if needed. `config.local.php` is git-ignored.
+4. Open `http://localhost/Procurement%20Management%20System/index.php?route=login`.
+
+## Database
+
+Main tables: `users`, `roles`, `permissions`, `role_permission`, `departments`, `suppliers`, `supplier_documents`, `procurement_requests`, `request_items`, `approvals`, `escalations`, `budgets`, `budget_commitments`, `tenders`, `tender_documents`, `tender_invitations`, `bids`, `bid_items`, `evaluation_criteria`, `evaluations`, `evaluation_scores`, `purchase_orders`, `po_items`, `deliveries`, `notifications`, `audit_logs`.
+
+Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The full DDL is in `schema.sql`.
+
+## Security
+
+- Password hashing via `password_hash()` / `password_verify()`.
+- CSRF tokens on all state-changing forms.
+- Prepared statements everywhere (PDO, emulated prepares off).
+- Role-based access control via `permissions` and per-route checks.
+- Uploads validated by extension and size, stored outside the web root.
+- All approvals, evaluations and awards are recorded in `audit_logs`.
+
+## AI evaluation (Tier 1 / Tier 2 / Tier 3)
+
+**Tier 1 (authoritative):** `App\Services\EvaluationService::score()` computes `total = sum(normalised criterion x weight / 100)`. Criteria and weights live in `evaluation_criteria` (5 Rs + compliance). Price and lead time are normalised relative to the bids in that tender; quality uses past on-time delivery (neutral 80 prior when no history); place uses a documented location heuristic; compliance uses verification status and document count. Every sub-score is stored in `evaluation_scores` with a snapshot of the evaluation, so results are explainable and auditable.
+
+**Tier 2 (optional):** if `llm.enabled` and `llm.api_key` are set in `config.local.php`, the service calls Google Gemini (`gemini-3.5-flash-lite` by default) with **only** criterion names, weights and 0–100 scores, requesting a JSON object with a `rationale` string. If the call fails or is disabled, a deterministic template rationale is used. Supplier names, prices and confidential figures are never sent. The free tier states that submitted content may be used to improve Google's products; therefore real supplier documents must not be sent. Use the paid tier or redact data before enabling with real data.
+
+**Tier 3 (optional):** budget utilisation and supplier ranking analytics in `ReportController`.
+
+No tier awards a contract automatically; a human confirms the award.
+
+## Scheduled escalation
+
+`app/scripts/escalate.php` finds approvals past `due_at` (48 hours), escalates them to the procurement manager, records the escalation and sends a notification. Run it hourly via Windows Task Scheduler:
+
+```
+C:\xampp\php\php.exe "C:\xampp\htdocs\Procurement Management System\app\scripts\escalate.php"
+```
+
+## Tests
+
+Integration test scripts in `app/tests/`:
+
+- `smoke.php` - schema counts and authentication.
+- `web_login.php` - login, CSRF and dashboard via cURL.
+- `supplier_flow.php` - registration, document upload, verification.
+- `request_flow.php` - request submission and two-step approval with budget commitment.
+- `tender_flow.php` - tender creation, publishing, invitation and bid.
+- `award_flow.php` - closed tender -> evaluation -> award -> PO -> delivery -> reports.
+
+Run each with `C:\xampp\php\php.exe app\tests\<name>.php` from the project folder. Reset demo data by re-importing `seed.sql`.
+
+## Future work
+
+PHPUnit unit tests for the scoring engine and budget service; email sending via SMTP (currently in-app notifications); production HTTPS host; user acceptance testing sign-off.

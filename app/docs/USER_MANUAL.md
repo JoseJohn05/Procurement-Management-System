@@ -1,0 +1,64 @@
+# User Manual - Procurement Management System (Built Environs Ltd)
+
+## Signing in
+
+Open `http://localhost/Procurement%20Management%20System/index.php?route=login`, enter your email and password, and click **Sign in**. Demo accounts are listed on the dashboard after sign-in.
+
+## Roles
+
+| Role | What you can do |
+|---|---|
+| Administrator | Everything: users, suppliers, requests, tenders, evaluation, orders, reports |
+| Requester | Create procurement requests and track your own requests |
+| Procurement Officer | Verify suppliers, manage tenders, approve step 1, evaluate bids, issue orders |
+| Procurement Manager | Approve step 2, escalate overdue approvals, evaluate and award |
+| Finance Officer | Manage budgets and view reports; approves large requests (MWK 5,000,000+) |
+| Supplier | Register, upload documents, view invitations, submit bids, track orders/deliveries |
+
+## Supplier registration
+
+1. From the sign-in page, open **Supplier registration** (or the registration form link on the Suppliers page).
+2. Enter company details, email and a password (at least 8 characters).
+3. Attach supporting documents (PDF, image or Word, up to 5 MB each).
+4. Submit. The procurement team reviews and verifies your account; you receive a notification when approved.
+
+## Creating a procurement request
+
+1. Open **Procurement -> New request**.
+2. Enter a title, select your department and budget, and add one or more line items (description, quantity, unit, unit price).
+3. Submit. The system checks the budget immediately and starts the approval chain.
+4. Open **Procurement** to see status; open a request to see its approval steps.
+
+## Approving a request
+
+1. Open **Procurement** and the request assigned to you.
+2. Read the details and the approval timeline. Only the current step can make a decision.
+3. Add a comment and click **Approve** or **Reject**; optionally **Escalate to manager**.
+4. The requester is notified. Final approval commits the amount to the budget.
+
+## Tenders and bidding
+
+- **Staff:** open **Tenders & bids -> New tender**, fill in the details, save the draft, then **Publish & invite suppliers**. All verified suppliers are invited. Close bidding when the deadline passes.
+- **Suppliers:** open **Tenders & bids**, open an invitation, enter your total price, lead time and items, then **Submit sealed bid**. You can submit only once per tender.
+- After closing, staff open **Supplier evaluation**, choose the tender and click **Score all bids**.
+
+## AI evaluation and award
+
+- Scores use the 5 Rs (right quality, price, place, time, product) plus compliance and past performance. Weights are configurable in the database.
+- The rationale is generated from the scores only. If a hosted LLM is configured, it may phrase the rationale; no supplier names, prices or confidential figures are sent.
+- Open an evaluation to see the breakdown. **Award this bid** issues a purchase order; the system never awards automatically.
+
+## Purchase orders and delivery
+
+Open **Purchase orders** to see orders. Open one to see items and delivery records, and use **Partial** or **Mark complete** to update delivery status. Suppliers receive notifications.
+
+## Reports and notifications
+
+- **Reports** shows expenditure by department, budget utilisation, tender counts, supplier rankings, monthly statistics, and five downloadable CSV reports.
+- The **Notifications** button in the header shows unread items; click **Open** to go to the related record.
+
+## Troubleshooting
+
+- **Cannot sign in:** check the email and password, or ask an administrator to reset the account.
+- **Insufficient budget message:** choose a different budget or reduce the request total.
+- **Blank page/error:** confirm Apache and MySQL are running in XAMPP.
