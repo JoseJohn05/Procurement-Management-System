@@ -48,6 +48,7 @@ final class Auth
             'role_id'     => (int)$user['role_id'],
             'role_slug'   => $user['role_slug'],
             'role_name'   => $user['role_name'],
+            'supplier_id' => !empty($user['supplier_id']) ? (int)$user['supplier_id'] : null,
             'permissions' => $permStmt->fetchAll(PDO::FETCH_COLUMN),
         ];
         if (!headers_sent()) {

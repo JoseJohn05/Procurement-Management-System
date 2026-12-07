@@ -3,7 +3,7 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
 $nav = [
     ['label' => 'Dashboard',      'route' => 'dashboard', 'icon' => 'bi-grid'],
     ['label' => 'Procurement',    'route' => '', 'icon' => 'bi-file-earmark-text'],
-    ['label' => 'Suppliers',      'route' => '', 'icon' => 'bi-truck'],
+    ['label' => 'Suppliers',      'route' => 'suppliers', 'icon' => 'bi-truck'],
     ['label' => 'Tenders & bids', 'route' => '', 'icon' => 'bi-gavel'],
     ['label' => 'Budgets',        'route' => '', 'icon' => 'bi-wallet2'],
     ['label' => 'Reports',        'route' => '', 'icon' => 'bi-bar-chart'],
