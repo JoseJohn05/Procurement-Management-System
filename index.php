@@ -22,6 +22,12 @@ $router->get('supplier_registered', \App\Controllers\SupplierController::class, 
 $router->get('suppliers',           \App\Controllers\SupplierController::class, 'index');
 $router->get('supplier_view',       \App\Controllers\SupplierController::class, 'show');
 $router->get('supplier_verify_post',\App\Controllers\SupplierController::class, 'verifyPost');
+$router->get('requests',            \App\Controllers\RequestController::class, 'index');
+$router->get('request_create',      \App\Controllers\RequestController::class, 'create');
+$router->get('request_store',       \App\Controllers\RequestController::class, 'store');
+$router->get('request_view',        \App\Controllers\RequestController::class, 'show');
+$router->get('request_decision_post', \App\Controllers\RequestController::class, 'decisionPost');
+$router->get('request_escalate_post', \App\Controllers\RequestController::class, 'escalatePost');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);

@@ -1,0 +1,95 @@
+<?php
+$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1"><?= htmlspecialchars($request['title']) ?> <small class="text-muted fs-6"><?= htmlspecialchars($request['reference']) ?></small></h1>
+    <p class="text-muted mb-0">
+      <?= htmlspecialchars($request['requester_name']) ?> &middot; <?= htmlspecialchars($request['department_name']) ?> &middot;
+      <span class="badge bg-<?= $request['status'] === 'approved' ? 'success' : ($request['status'] === 'rejected' ? 'danger' : 'warning text-dark') ?>"><?= htmlspecialchars(str_replace('_', ' ', $request['status'])) ?></span>
+    </p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=requests">Back</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white"><strong>Details</strong></div>
+      <div class="card-body">
+        <p class="mb-2"><?= nl2br(htmlspecialchars($request['description'] ?: 'No description.')) ?></p>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Budget</dt><dd class="col-sm-8"><?= htmlspecialchars($request['financial_year'] ?: '-') ?></dd>
+          <dt class="col-sm-4">Total amount</dt><dd class="col-sm-8 fw-semibold">MWK <?= number_format((float)$request['total_amount'], 2) ?></dd>
+          <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8"><?= htmlspecialchars($request['created_at']) ?></dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><strong>Line items</strong></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price</th><th class="text-end">Total</th></tr></thead>
+          <tbody>
+          <?php foreach ($items as $i): ?>
+            <tr>
+              <td><?= htmlspecialchars($i['description']) ?></td>
+              <td><?= htmlspecialchars($i['quantity']) ?></td>
+              <td><?= htmlspecialchars($i['uom']) ?></td>
+              <td><?= number_format((float)$i['unit_price'], 2) ?></td>
+              <td class="text-end"><?= number_format((float)$i['quantity'] * (float)$i['unit_price'], 2) ?></td>
+            </tr>
+          <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white"><strong>Approvals</strong></div>
+      <div class="card-body">
+        <?php if (!$approvals): ?><p class="text-muted mb-0">No approvals recorded.</p><?php endif; ?>
+        <ol class="list-group list-group-numbered list-group-flush">
+          <?php foreach ($approvals as $a): ?>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span>
+                Step <?= (int)$a['step'] ?>: <?= htmlspecialchars($a['approver_name']) ?>
+                <small class="text-muted d-block"><?= htmlspecialchars($a['role_name']) ?> &middot; due <?= htmlspecialchars($a['due_at'] ?? '-') ?></small>
+                <?php if ($a['comment']): ?><em class="small"><?= htmlspecialchars($a['comment']) ?></em><?php endif; ?>
+              </span>
+              <span class="badge bg-<?= $a['status'] === 'approved' ? 'success' : ($a['status'] === 'rejected' ? 'danger' : ($a['status'] === 'escalated' ? 'dark' : 'warning text-dark')) ?>"><?= htmlspecialchars($a['status']) ?></span>
+            </li>
+          <?php endforeach; ?>
+        </ol>
+      </div>
+    </div>
+
+    <?php if ($canApprove): ?>
+      <div class="card shadow-sm border-primary">
+        <div class="card-header bg-white"><strong>Your decision</strong></div>
+        <div class="card-body">
+          <form method="post" action="<?= $base ?>index.php?route=request_decision_post">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+            <input type="hidden" name="id" value="<?= (int)$request['id'] ?>">
+            <div class="mb-2"><label class="form-label small">Comment</label><textarea class="form-control form-control-sm" name="comment" rows="2"></textarea></div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-success btn-sm" name="decision" value="approved" type="submit">Approve</button>
+              <button class="btn btn-outline-danger btn-sm" name="decision" value="rejected" type="submit">Reject</button>
+            </div>
+          </form>
+          <?php if ($canEscalate): ?>
+            <hr>
+            <form method="post" action="<?= $base ?>index.php?route=request_escalate_post">
+              <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+              <input type="hidden" name="id" value="<?= (int)$request['id'] ?>">
+              <div class="mb-2"><label class="form-label small">Escalation reason</label><input class="form-control form-control-sm" name="reason" value="No action within SLA"></div>
+              <button class="btn btn-outline-dark btn-sm" type="submit">Escalate to manager</button>
+            </form>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+  </div>
+</div>

@@ -42,6 +42,7 @@ final class App
 
     public static function url(string $route = ''): string
     {
-        return rtrim(self::$config['app']['url'], '/') . '/index.php' . ($route !== '' ? '?route=' . urlencode($route) : '');
+        $query = $route !== '' ? str_replace(['%26', '%3D'], ['&', '='], urlencode($route)) : '';
+        return rtrim(self::$config['app']['url'], '/') . '/index.php' . ($query !== '' ? '?route=' . $query : '');
     }
 }
