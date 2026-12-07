@@ -1,0 +1,99 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+use PDO;
+
+final class Auth
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start([
+                'cookie_httponly' => true,
+                'cookie_samesite' => 'Lax',
+            ]);
+        }
+    }
+
+    public function attempt(string $email, string $password): bool
+    {
+        $stmt = $this->db->prepare(
+            'SELECT u.*, r.slug AS role_slug, r.name AS role_name
+             FROM users u JOIN roles r ON r.id = u.role_id
+             WHERE u.email = :email AND u.active = 1 LIMIT 1'
+        );
+        $stmt->execute([':email' => mb_strtolower(trim($email))]);
+        $user = $stmt->fetch();
+
+        if (!$user || !password_verify($password, $user['password_hash'])) {
+            return false;
+        }
+
+        $permStmt = $this->db->prepare(
+            'SELECT p.slug FROM permissions p
+             JOIN role_permission rp ON rp.permission_id = p.id
+             WHERE rp.role_id = :role_id'
+        );
+        $permStmt->execute([':role_id' => $user['role_id']]);
+
+        $_SESSION['user'] = [
+            'id'          => (int)$user['id'],
+            'name'        => $user['name'],
+            'email'       => $user['email'],
+            'role_id'     => (int)$user['role_id'],
+            'role_slug'   => $user['role_slug'],
+            'role_name'   => $user['role_name'],
+            'permissions' => $permStmt->fetchAll(PDO::FETCH_COLUMN),
+        ];
+        if (!headers_sent()) {
+            session_regenerate_id(true);
+        }
+
+        return true;
+    }
+
+    public function check(): bool
+    {
+        return isset($_SESSION['user']['id']);
+    }
+
+    public function user(): ?array
+    {
+        return $_SESSION['user'] ?? null;
+    }
+
+    public function id(): int
+    {
+        return (int)($_SESSION['user']['id'] ?? 0);
+    }
+
+    public function role(): string
+    {
+        return (string)($_SESSION['user']['role_slug'] ?? '');
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role(), $roles, true);
+    }
+
+    public function hasPermission(string $slug): bool
+    {
+        return in_array($slug, $_SESSION['user']['permissions'] ?? [], true);
+    }
+
+    public function logout(): void
+    {
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        }
+        session_destroy();
+    }
+}

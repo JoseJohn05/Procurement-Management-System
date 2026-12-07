@@ -1,0 +1,7 @@
+:root { --sidebar: #12304a; }
+body { background: #f5f7fa; }
+.sidebar { width: 240px; min-height: 100vh; background: var(--sidebar); flex-shrink: 0; }
+.sidebar .nav-link { border-radius: .5rem; padding: .6rem .8rem; }
+.sidebar .nav-link:hover { background: rgba(255,255,255,.1); }
+.sidebar .nav-link.disabled { pointer-events: none; }
+.navbar { min-height: 58px; }

@@ -1,0 +1,12 @@
+# Local configuration and secrets
+app/config/config.local.php
+.env
+
+# Uploads and logs (keep the folders, ignore their contents)
+app/storage/uploads/*
+!app/storage/uploads/.gitkeep
+app/storage/logs/*
+!app/storage/logs/.gitkeep
+
+# PHPUnit cache
+.phpunit.cache/

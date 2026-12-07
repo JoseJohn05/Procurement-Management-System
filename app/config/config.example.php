@@ -1,0 +1,32 @@
+<?php
+/**
+ * Copy this file to config.local.php and adjust for your machine.
+ * config.local.php is git-ignored and must never be committed.
+ */
+return [
+    'app' => [
+        'name'  => 'Built Environs - Procurement Management System',
+        'url'   => 'http://localhost/Procurement%20Management%20System/',
+        'debug'=> true,
+    ],
+    'db' => [
+        'host'    => '127.0.0.1',
+        'port'    => 3306,
+        'name'    => 'ruth_procurement',
+        'user'    => 'root',
+        'pass'    => '',
+        'charset' => 'utf8mb4',
+    ],
+    // Tier 2 is optional. Leave enabled=false until a key is configured.
+    'llm' => [
+        'enabled' => false,
+        'provider'=> 'gemini',
+        'model'   => 'gemini-3.5-flash-lite',
+        'api_key' => '',
+        'timeout' => 30,
+    ],
+    'upload' => [
+        'max_bytes' => 5242880, // 5 MB
+        'allowed'   => ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+    ],
+];
