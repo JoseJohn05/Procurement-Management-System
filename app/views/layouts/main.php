@@ -5,8 +5,10 @@ $nav = [
     ['label' => 'Procurement',    'route' => 'requests', 'icon' => 'bi-file-earmark-text'],
     ['label' => 'Suppliers',      'route' => 'suppliers', 'icon' => 'bi-truck'],
     ['label' => 'Tenders & bids', 'route' => 'tenders', 'icon' => 'bi-gavel'],
+    ['label' => 'Supplier evaluation', 'route' => 'evaluations', 'icon' => 'bi-stars'],
+    ['label' => 'Purchase orders', 'route' => 'orders', 'icon' => 'bi-box-seam'],
     ['label' => 'Budgets',        'route' => '', 'icon' => 'bi-wallet2'],
-    ['label' => 'Reports',        'route' => '', 'icon' => 'bi-bar-chart'],
+    ['label' => 'Reports',        'route' => 'reports', 'icon' => 'bi-bar-chart'],
 ];
 ?>
 <!doctype html>

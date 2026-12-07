@@ -35,6 +35,15 @@ $router->get('tender_view',        \App\Controllers\TenderController::class, 'sh
 $router->get('tender_publish_post',\App\Controllers\TenderController::class, 'publishPost');
 $router->get('tender_bid_post',    \App\Controllers\TenderController::class, 'bidPost');
 $router->get('tender_close_post',  \App\Controllers\TenderController::class, 'closePost');
+$router->get('evaluations',        \App\Controllers\EvaluationController::class, 'index');
+$router->get('evaluation_run_post',\App\Controllers\EvaluationController::class, 'runPost');
+$router->get('evaluation_show',    \App\Controllers\EvaluationController::class, 'show');
+$router->get('evaluation_award_post',\App\Controllers\EvaluationController::class, 'awardPost');
+$router->get('orders',             \App\Controllers\OrderController::class, 'index');
+$router->get('order_view',         \App\Controllers\OrderController::class, 'show');
+$router->get('order_deliver_post', \App\Controllers\OrderController::class, 'deliverPost');
+$router->get('reports',            \App\Controllers\ReportController::class, 'index');
+$router->get('report_download',    \App\Controllers\ReportController::class, 'download');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);

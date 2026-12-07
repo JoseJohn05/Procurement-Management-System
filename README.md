@@ -2,9 +2,9 @@
 
 Web-based procurement system with AI-assisted supplier evaluation (Final Year Project).
 
-## Current milestone
+## Current state
 
-Foundation complete: database schema, seed data, authentication, RBAC, and role dashboard shell.
+Implemented: database schema and seed data; authentication and RBAC; role dashboards; supplier registration with document upload and verification; procurement requests with sequential multi-step approval, escalation and real-time budget commitment; tenders with supplier invitations and sealed bids; AI supplier evaluation (deterministic 5 Rs scoring with optional Gemini rationale); purchase orders and delivery tracking; reports and analytics with CSV export.
 
 ## Requirements
 
@@ -59,6 +59,6 @@ app/storage/              uploads and logs (git-ignored content)
 - **Tier 3:** light budget/supplier analytics if time permits.
 - No tier auto-awards a contract; humans approve.
 
-## Next modules
+## Remaining work
 
-Supplier portal and verification, procurement requests and approval workflow, budgets, tendering/live bidding, AI evaluation, purchase orders/delivery, notifications, reports and analytics.
+Notifications centre UI, SLA/escalation cron job, PHPUnit test suite, user/technical manuals, and final polishing.
