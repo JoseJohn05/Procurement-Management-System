@@ -1,0 +1,19 @@
+flowchart TD
+  A([Requester submits request]) --> B{Budget available?}
+  B -- No --> C[Show error and stop]
+  B -- Yes --> D[Create approvals: officer, manager, finance if large]
+  D --> E[Notify current approver]
+  E --> F{Current approver acts}
+  F -- Reject --> G[Set request rejected]
+  G --> H[Release any commitment]
+  H --> I[Notify requester and log]
+  F -- Approve --> J{Final step?}
+  J -- No --> K[Mark step approved]
+  K --> L[Next approver notified]
+  L --> F
+  J -- Yes --> M[Set request approved]
+  M --> N[Commit amount to budget]
+  N --> I
+  F -- No action before due date --> O[SLA job escalates to manager]
+  O --> F
+  I --> Z([End])

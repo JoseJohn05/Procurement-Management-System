@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor F as Finance Officer
+  participant W as Web App
+  participant BS as BudgetService
+  participant DB as MySQL
+
+  F->>W: Create budget (department, year, total)
+  W->>DB: INSERT budgets (committed_amount = 0)
+  Note over W,DB: At request submission, available = total - committed
+  W->>BS: canAfford(budget, amount)
+  BS->>DB: SELECT total_amount, committed_amount
+  BS-->>W: true or false
+  Note over W,DB: At final approval the amount is reserved
+  BS->>DB: UPDATE committed_amount = committed_amount + amount
+  BS->>DB: INSERT budget_commitments
+  Note over W,DB: On rejection the reservation is released
+  BS->>DB: SELECT commitments for request
+  BS->>DB: UPDATE committed_amount = committed_amount - amount
+  BS->>DB: DELETE budget_commitments
+  F->>W: View Reports or Budgets
+  W->>DB: SELECT utilisation percentage
+  W-->>F: Dashboard bars and tables

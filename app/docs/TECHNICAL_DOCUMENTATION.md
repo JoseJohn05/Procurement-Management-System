@@ -1,5 +1,9 @@
 # Technical Documentation - Procurement Management System
 
+## Diagrams
+
+Mermaid sources for the ERD, use case, class, sequence and activity diagrams are in `app/docs/diagrams/` (see `app/docs/diagrams/README.md`). They can be rendered in Markdown viewers or imported into draw.io.
+
 ## Architecture
 
 Layered PHP application (Object-Oriented Methodology):

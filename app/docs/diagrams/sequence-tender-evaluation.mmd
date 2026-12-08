@@ -1,0 +1,33 @@
+sequenceDiagram
+  actor O as Procurement Officer
+  participant W as Web App
+  participant DB as MySQL
+  actor S as Supplier
+  participant ES as EvaluationService
+  participant AI as Gemini API (optional)
+
+  O->>W: Create tender draft + documents
+  W->>DB: INSERT tender, tender_documents
+  O->>W: Publish tender
+  W->>DB: UPDATE tender status = published
+  W->>DB: INSERT invitations for verified suppliers
+  W->>DB: INSERT bid_invitation notifications
+  S->>W: Open invitation, submit sealed bid
+  W->>W: Check invited, deadline, one bid only
+  W->>DB: INSERT bid + bid_items + sealed_hash
+  W->>DB: INSERT notifications for staff
+  O->>W: Close bidding
+  W->>DB: UPDATE tender status = closed
+  O->>W: Run evaluation
+  W->>ES: score(tender, each bid)
+  ES->>DB: READ criteria, bids, supplier history
+  ES-->>W: total + per-criterion scores
+  opt LLM enabled
+    W->>AI: Send criterion names, weights, scores only
+    AI-->>W: Plain-language rationale
+  end
+  W->>DB: INSERT evaluations + evaluation_scores
+  O->>W: Review ranking and rationale
+  O->>W: Award selected bid
+  W->>DB: UPDATE tender/bid status, INSERT purchase_order + items + delivery
+  W->>DB: INSERT award notification + audit log

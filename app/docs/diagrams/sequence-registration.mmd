@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor S as Supplier
+  participant W as Web App
+  participant DB as MySQL
+  participant O as Procurement Officer
+
+  S->>W: Open supplier registration form
+  W-->>S: Form + CSRF token
+  S->>W: Submit company details, password, documents
+  W->>W: Validate email, password, file type/size
+  W->>DB: INSERT supplier (status=pending)
+  W->>DB: INSERT user (role=supplier, supplier_id)
+  W->>DB: INSERT supplier_documents
+  W->>DB: INSERT notifications for admin/officer
+  W-->>S: "Registration submitted"
+  O->>W: Open Suppliers page
+  W->>DB: SELECT pending suppliers
+  O->>W: Click Verify or Reject
+  W->>DB: UPDATE supplier status, verified_by, verified_at
+  W->>DB: INSERT notification for supplier
+  W->>DB: INSERT audit_logs entry
+  W-->>O: Suppliers list refreshed

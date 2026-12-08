@@ -1,0 +1,129 @@
+classDiagram
+  class User {
+    +int id
+    +string name
+    +string email
+    +string passwordHash
+    +authenticate()
+    +hasPermission(slug)
+  }
+  class Administrator {
+    +manageUsers()
+    +viewAuditLog()
+  }
+  class Requester {
+    +createRequest()
+    +viewOwnRequests()
+  }
+  class ProcurementOfficer {
+    +verifySupplier()
+    +manageTender()
+    +approveStepOne()
+    +evaluateBids()
+  }
+  class ProcurementManager {
+    +approveFinalStep()
+    +escalateApproval()
+    +awardBid()
+  }
+  class FinanceOfficer {
+    +manageBudget()
+    +checkAvailability()
+  }
+  class Supplier {
+    +int supplierId
+    +register()
+    +uploadDocuments()
+    +submitBid()
+    +updateDelivery()
+  }
+  User <|-- Administrator
+  User <|-- Requester
+  User <|-- ProcurementOfficer
+  User <|-- ProcurementManager
+  User <|-- FinanceOfficer
+  User <|-- Supplier
+
+  class SupplierProfile {
+    +int id
+    +string companyName
+    +string status
+    +verify()
+    +documents()
+  }
+  class ProcurementRequest {
+    +int id
+    +string reference
+    +decimal totalAmount
+    +string status
+    +submit()
+    +addItem()
+    +transitionStatus()
+  }
+  class RequestItem {
+    +string description
+    +decimal quantity
+    +decimal unitPrice
+  }
+  class Approval {
+    +int step
+    +string status
+    +datetime dueAt
+    +approve()
+    +reject()
+    +escalate()
+  }
+  class Budget {
+    +int id
+    +decimal totalAmount
+    +decimal committedAmount
+    +available()
+    +commit()
+    +release()
+  }
+  class Tender {
+    +int id
+    +string status
+    +datetime closingAt
+    +publish()
+    +inviteSuppliers()
+    +close()
+  }
+  class Bid {
+    +decimal totalPrice
+    +int leadTimeDays
+    +string sealedHash
+    +submit()
+  }
+  class Evaluation {
+    +decimal totalScore
+    +string rationale
+    +score()
+    +store()
+  }
+  class PurchaseOrder {
+    +string reference
+    +decimal totalAmount
+    +string status
+    +issue()
+  }
+  class Delivery {
+    +string status
+    +datetime receivedAt
+    +markPartial()
+    +markComplete()
+  }
+
+  User "1" --> "0..*" ProcurementRequest : submits
+  ProcurementRequest "1" *-- "1..*" RequestItem : contains
+  ProcurementRequest "1" --> "0..*" Approval : reviewed_by
+  Approval "1" --> "0..*" Approval : escalated_to
+  ProcurementRequest "1" --> "0..1" Budget : reserves
+  SupplierProfile "1" --> "0..*" Bid : submits
+  Tender "1" --> "0..*" Bid : receives
+  Tender "1" --> "0..*" Evaluation : produces
+  Evaluation "1" --> "1" Bid : scores
+  Tender "1" --> "1" PurchaseOrder : awards
+  PurchaseOrder "1" *-- "1..*" Delivery : tracked_by
+  ProcurementOfficer ..|> User : inherits
+  Supplier "1" --> "1" SupplierProfile : owns

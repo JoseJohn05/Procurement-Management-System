@@ -1,0 +1,113 @@
+erDiagram
+  ROLES ||--o{ USERS : assigned_to
+  ROLES ||--o{ ROLE_PERMISSION : has
+  PERMISSIONS ||--o{ ROLE_PERMISSION : granted_by
+  DEPARTMENTS ||--o{ USERS : employs
+  DEPARTMENTS ||--o{ BUDGETS : funded_by
+  DEPARTMENTS ||--o{ PROCUREMENT_REQUESTS : raises
+  DEPARTMENTS ||--o{ TENDERS : owns
+  USERS ||--o{ PROCUREMENT_REQUESTS : submits
+  USERS ||--o{ APPROVALS : decides
+  USERS ||--o{ ESCALATIONS : escalated_by
+  USERS ||--o{ NOTIFICATIONS : receives
+  USERS ||--o{ AUDIT_LOGS : performs
+  SUPPLIERS ||--o{ SUPPLIER_DOCUMENTS : uploads
+  USERS ||--o| SUPPLIERS : linked_to
+  SUPPLIERS ||--o{ BIDS : submits
+  SUPPLIERS ||--o{ TENDER_INVITATIONS : invited_to
+  SUPPLIERS ||--o{ EVALUATIONS : scored_in
+  SUPPLIERS ||--o{ PURCHASE_ORDERS : receives
+  BUDGETS ||--o{ BUDGET_COMMITMENTS : committed_to
+  PROCUREMENT_REQUESTS ||--|{ REQUEST_ITEMS : contains
+  PROCUREMENT_REQUESTS ||--o{ REQUEST_ATTACHMENTS : attaches
+  PROCUREMENT_REQUESTS ||--o{ APPROVALS : reviewed_by
+  PROCUREMENT_REQUESTS ||--o{ BUDGET_COMMITMENTS : reserves
+  APPROVALS ||--o{ ESCALATIONS : escalated
+  TENDERS ||--o{ TENDER_DOCUMENTS : includes
+  TENDERS ||--o{ TENDER_INVITATIONS : sends
+  TENDERS ||--o{ BIDS : receives
+  TENDERS ||--o{ EVALUATIONS : evaluated_in
+  BIDS ||--|{ BID_ITEMS : lists
+  BIDS ||--o{ EVALUATIONS : scored_by
+  EVALUATIONS ||--|{ EVALUATION_SCORES : broken_down_into
+  EVALUATION_CRITERIA ||--o{ EVALUATION_SCORES : weights
+  PURCHASE_ORDERS ||--|{ PO_ITEMS : lists
+  PURCHASE_ORDERS ||--o{ DELIVERIES : tracked_by
+
+  USERS {
+    int id PK
+    string name
+    string email UK
+    string password_hash
+    int role_id FK
+    int department_id FK
+    int supplier_id FK
+    tinyint active
+  }
+  ROLES {
+    int id PK
+    string slug UK
+    string name
+  }
+  PERMISSIONS {
+    int id PK
+    string slug UK
+  }
+  SUPPLIERS {
+    int id PK
+    string company_name
+    string registration_no
+    string email UK
+    string status
+    datetime verified_at
+  }
+  PROCUREMENT_REQUESTS {
+    int id PK
+    string reference UK
+    int requester_id FK
+    int department_id FK
+    int budget_id FK
+    string status
+    decimal total_amount
+  }
+  BUDGETS {
+    int id PK
+    int department_id FK
+    string financial_year
+    decimal total_amount
+    decimal committed_amount
+  }
+  TENDERS {
+    int id PK
+    string reference UK
+    string title
+    datetime closing_at
+    string status
+  }
+  BIDS {
+    int id PK
+    int tender_id FK
+    int supplier_id FK
+    decimal total_price
+    int lead_time_days
+    string status
+  }
+  EVALUATIONS {
+    int id PK
+    int bid_id FK
+    decimal total_score
+    text rationale
+  }
+  PURCHASE_ORDERS {
+    int id PK
+    string reference UK
+    int supplier_id FK
+    decimal total_amount
+    string status
+  }
+  DELIVERIES {
+    int id PK
+    int po_id FK
+    datetime received_at
+    string status
+  }

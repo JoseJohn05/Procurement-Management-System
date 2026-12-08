@@ -1,0 +1,37 @@
+sequenceDiagram
+  actor R as Requester
+  participant W as Web App
+  participant BS as BudgetService
+  participant WF as WorkflowService
+  participant DB as MySQL
+  actor A as Approver
+
+  R->>W: Submit request (department, budget, items)
+  W->>BS: canAfford(budget, total)
+  BS->>DB: SELECT total_amount - committed_amount
+  BS-->>W: true/false
+  alt Insufficient budget
+    W-->>R: Error with available amount
+  else Budget available
+    W->>DB: INSERT request + items (status=submitted)
+    W->>WF: start(requestId, amount)
+    WF->>DB: UPDATE request status = pending_approval
+    WF->>DB: INSERT approvals (step 1 officer, step 2 manager, step 3 finance if >= 5m)
+    WF->>DB: INSERT approval_request notifications
+    loop Each approval step in order
+      A->>W: Approve or reject
+      W->>W: Verify CSRF, role permission, current step
+      alt Reject
+        W->>DB: UPDATE request status = rejected
+        W->>DB: Release any budget commitment
+      else Approve and final step
+        W->>DB: UPDATE request status = approved
+        W->>BS: commit(budget, request, total)
+        BS->>DB: UPDATE committed_amount + INSERT commitment
+      else Approve and not final
+        W->>DB: Mark step approved, next step remains pending
+      end
+      W->>DB: INSERT notification + audit log
+    end
+    W-->>R: Notification of outcome
+  end

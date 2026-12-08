@@ -1,0 +1,47 @@
+flowchart LR
+  Admin["Administrator"]
+  Requester["Requester"]
+  Officer["Procurement Officer"]
+  Manager["Procurement Manager"]
+  Finance["Finance Officer"]
+  Supplier["Supplier"]
+
+  subgraph System["Procurement Management System"]
+    UC_Login["Sign in"]
+    UC_Register["Register supplier"]
+    UC_Verify["Verify supplier documents"]
+    UC_Request["Create procurement request"]
+    UC_Approve["Approve / reject / escalate"]
+    UC_Budget["Manage and check budget"]
+    UC_Tender["Publish tender and invite"]
+    UC_Bid["Submit sealed bid"]
+    UC_Evaluate["Evaluate suppliers (AI assisted)"]
+    UC_Award["Award and issue PO"]
+    UC_Delivery["Track delivery"]
+    UC_Reports["View reports and audit"]
+  end
+
+  Admin --- UC_Login
+  Admin --- UC_Verify
+  Admin --- UC_Reports
+  Admin --- UC_Award
+  Requester --- UC_Login
+  Requester --- UC_Request
+  Requester --- UC_Reports
+  Officer --- UC_Verify
+  Officer --- UC_Approve
+  Officer --- UC_Tender
+  Officer --- UC_Evaluate
+  Officer --- UC_Award
+  Officer --- UC_Delivery
+  Manager --- UC_Approve
+  Manager --- UC_Evaluate
+  Manager --- UC_Award
+  Manager --- UC_Reports
+  Finance --- UC_Budget
+  Finance --- UC_Reports
+  Finance --- UC_Approve
+  Supplier --- UC_Register
+  Supplier --- UC_Bid
+  Supplier --- UC_Delivery
+  Supplier --- UC_Login
