@@ -57,6 +57,12 @@ Open **Purchase orders** to see orders. Open one to see items and delivery recor
 - **Reports** shows expenditure by department, budget utilisation, tender counts, supplier rankings, monthly statistics, and five downloadable CSV reports.
 - The **Notifications** button in the header shows unread items; click **Open** to go to the related record.
 
+## Users, passwords and audit
+
+- **Administrator:** open **Reports -> Users** to create accounts, change roles/departments, disable accounts or reset a password (temporary password `Temp@12345`).
+- **Any user:** open **Reports -> Change password** to update your own password; you need your current password.
+- **Administrator / Finance:** open **Reports -> Audit log** to see recorded actions. Filter by action or entity (e.g. `supplier`, `tender`).
+
 ## Troubleshooting
 
 - **Cannot sign in:** check the email and password, or ask an administrator to reset the account.

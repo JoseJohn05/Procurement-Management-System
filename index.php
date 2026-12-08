@@ -53,6 +53,15 @@ $router->get('budget_store',       \App\Controllers\BudgetController::class, 'st
 $router->get('budget_edit',        \App\Controllers\BudgetController::class, 'edit');
 $router->get('budget_update_post', \App\Controllers\BudgetController::class, 'updatePost');
 $router->get('budget_close_post',  \App\Controllers\BudgetController::class, 'closePost');
+$router->get('users',             \App\Controllers\UserController::class, 'index');
+$router->get('user_create',       \App\Controllers\UserController::class, 'create');
+$router->get('user_store',        \App\Controllers\UserController::class, 'store');
+$router->get('user_edit',         \App\Controllers\UserController::class, 'edit');
+$router->get('user_update_post',  \App\Controllers\UserController::class, 'updatePost');
+$router->get('user_reset_post',   \App\Controllers\UserController::class, 'resetPasswordPost');
+$router->get('password_change',   \App\Controllers\UserController::class, 'changePassword');
+$router->get('password_change_post', \App\Controllers\UserController::class, 'changePasswordPost');
+$router->get('audit',             \App\Controllers\AuditController::class, 'index');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);

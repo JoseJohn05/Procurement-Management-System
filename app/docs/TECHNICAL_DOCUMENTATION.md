@@ -51,6 +51,10 @@ Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The 
 
 No tier awards a contract automatically; a human confirms the award.
 
+## Administration
+
+`UserController` provides account creation, editing, deactivation and administrator password reset (temporary `Temp@12345`), plus a self-service password change for any signed-in user. `AuditController` lists `audit_logs` (latest 200) with optional action/entity filters. Both are linked from the Reports page so the primary navigation file can remain independently customised.
+
 ## Email notifications
 
 In-app notifications are always stored in `notifications`. Email delivery is optional and controlled by the `mail` block in `app/config/config.local.php`:
