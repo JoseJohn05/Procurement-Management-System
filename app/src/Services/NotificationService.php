@@ -20,6 +20,11 @@ final class NotificationService
             ':b'  => $body,
             ':l'  => $link,
         ]);
+
+        // Email is optional; the in-app notification is always recorded first.
+        if (!empty(App::config()['mail']['enabled'])) {
+            MailService::sendToUser($userId, $title, $body !== '' ? $body : $title);
+        }
     }
 
     public static function unreadCount(int $userId): int

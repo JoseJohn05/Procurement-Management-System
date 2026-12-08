@@ -51,6 +51,25 @@ Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The 
 
 No tier awards a contract automatically; a human confirms the award.
 
+## Email notifications
+
+In-app notifications are always stored in `notifications`. Email delivery is optional and controlled by the `mail` block in `app/config/config.local.php`:
+
+```
+'mail' => [
+    'enabled' => true,
+    'host' => '127.0.0.1',
+    'port' => 1025,
+    'user' => '',
+    'pass' => '',
+    'encryption' => 'none', // or 'tls' for STARTTLS
+    'from_email' => 'noreply@built-environs.mw',
+    'from_name' => 'Built Environs Procurement System',
+]
+```
+
+`App\Services\MailService` speaks SMTP directly (no Composer dependency), supports STARTTLS and LOGIN authentication, and logs every attempt to `app/storage/logs/mail.log`. For local development, run Mailpit on port 1025; `app/tests/smtp_sink.php` is a minimal single-message sink used by the integration test. Sending is triggered automatically from `NotificationService::notify()`.
+
 ## Scheduled escalation
 
 `app/scripts/escalate.php` finds approvals past `due_at` (48 hours), escalates them to the procurement manager, records the escalation and sends a notification. Run it hourly via Windows Task Scheduler:

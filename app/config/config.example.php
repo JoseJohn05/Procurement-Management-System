@@ -17,6 +17,18 @@ return [
         'pass'    => '',
         'charset' => 'utf8mb4',
     ],
+    // SMTP email delivery. Keep enabled=false until a mail server is configured.
+    // For local development, Mailpit listens on 127.0.0.1:1025 with no login.
+    'mail' => [
+        'enabled'   => false,
+        'host'      => '127.0.0.1',
+        'port'      => 1025,
+        'user'      => '',
+        'pass'      => '',
+        'encryption'=> 'none', // none or tls (STARTTLS)
+        'from_email'=> 'noreply@built-environs.mw',
+        'from_name' => 'Built Environs Procurement System',
+    ],
     // Tier 2 is optional. Leave enabled=false until a key is configured.
     'llm' => [
         'enabled' => false,
