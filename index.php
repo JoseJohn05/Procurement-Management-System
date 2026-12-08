@@ -47,6 +47,12 @@ $router->get('report_download',    \App\Controllers\ReportController::class, 'do
 $router->get('notifications',      \App\Controllers\NotificationController::class, 'index');
 $router->get('notification_mark_read_post', \App\Controllers\NotificationController::class, 'markReadPost');
 $router->get('notification_mark_all_post',  \App\Controllers\NotificationController::class, 'markAllPost');
+$router->get('budgets',            \App\Controllers\BudgetController::class, 'index');
+$router->get('budget_create',      \App\Controllers\BudgetController::class, 'create');
+$router->get('budget_store',       \App\Controllers\BudgetController::class, 'store');
+$router->get('budget_edit',        \App\Controllers\BudgetController::class, 'edit');
+$router->get('budget_update_post', \App\Controllers\BudgetController::class, 'updatePost');
+$router->get('budget_close_post',  \App\Controllers\BudgetController::class, 'closePost');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);
