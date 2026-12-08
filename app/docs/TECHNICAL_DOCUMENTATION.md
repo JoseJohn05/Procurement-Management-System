@@ -80,11 +80,15 @@ In-app notifications are always stored in `notifications`. Email delivery is opt
 
 ## Scheduled escalation
 
-`app/scripts/escalate.php` finds approvals past `due_at` (48 hours), escalates them to the procurement manager, records the escalation and sends a notification. Run it hourly via Windows Task Scheduler:
+`app/scripts/escalate.php` finds approvals past `due_at` (48 hours), escalates them to the procurement manager, records the escalation and sends a notification. `app/scripts/escalate_task.bat` wraps it and appends output to `app/storage/logs/escalate.log`.
+
+Register it in Windows Task Scheduler (run as administrator in Command Prompt):
 
 ```
-C:\xampp\php\php.exe "C:\xampp\htdocs\Procurement Management System\app\scripts\escalate.php"
+schtasks /create /tn "RuthProcurementSLA" /tr "\"C:\xampp\htdocs\Procurement Management System\app\scripts\escalate_task.bat\"" /sc hourly /ru SYSTEM /f
 ```
+
+Verify with `schtasks /query /tn "RuthProcurementSLA"`.
 
 ## Tests
 
