@@ -59,6 +59,13 @@ app/storage/              uploads and logs (git-ignored content)
 - **Tier 3:** light budget/supplier analytics if time permits.
 - No tier auto-awards a contract; humans approve.
 
+## Deliverables
+
+- `app/docs/USER_MANUAL.md` - user manual
+- `app/docs/TECHNICAL_DOCUMENTATION.md` - technical documentation
+- `app/docs/Ruth-Final-Report.docx` - final project report (regenerate with `python app/scripts/build_report.py`)
+- `app/docs/diagrams/` - ERD, use case, class, sequence and activity diagrams (Mermaid)
+
 ## Remaining work
 
 Production HTTPS host and user acceptance testing sign-off. PHPUnit tests are included; download the PHAR as described in `app/docs/TECHNICAL_DOCUMENTATION.md`.
