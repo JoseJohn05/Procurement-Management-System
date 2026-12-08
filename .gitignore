@@ -8,5 +8,6 @@ app/storage/uploads/*
 app/storage/logs/*
 !app/storage/logs/.gitkeep
 
-# PHPUnit cache
+# PHPUnit
 .phpunit.cache/
+app/tests/phpunit.phar

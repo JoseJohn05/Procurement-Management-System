@@ -95,6 +95,17 @@ Integration test scripts in `app/tests/`:
 
 Run each with `C:\xampp\php\php.exe app\tests\<name>.php` from the project folder. Reset demo data by re-importing `seed.sql`.
 
+## Unit tests
+
+PHPUnit 10 covers the scoring engine, budget service, approval workflow and authentication. The PHAR is not committed; download it once:
+
+```
+curl.exe -fsSL https://phar.phpunit.de/phpunit-10.phar -o app\tests\phpunit.phar
+C:\xampp\php\php.exe app\tests\phpunit.phar --configuration phpunit.xml.dist
+```
+
+Tests boot the application with `app/tests/bootstrap.php`, use the seeded database and wrap each test in a transaction that is rolled back in `tearDown()`.
+
 ## Future work
 
-PHPUnit unit tests for the scoring engine and budget service; email sending via SMTP (currently in-app notifications); production HTTPS host; user acceptance testing sign-off.
+Production HTTPS host and user acceptance testing sign-off.

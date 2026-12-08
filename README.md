@@ -61,4 +61,4 @@ app/storage/              uploads and logs (git-ignored content)
 
 ## Remaining work
 
-PHPUnit unit tests, email sending via SMTP (currently in-app notifications), production HTTPS host, and user acceptance testing sign-off.
+Production HTTPS host and user acceptance testing sign-off. PHPUnit tests are included; download the PHAR as described in `app/docs/TECHNICAL_DOCUMENTATION.md`.

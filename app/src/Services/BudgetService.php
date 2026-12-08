@@ -27,7 +27,10 @@ final class BudgetService
     public static function commit(int $budgetId, int $requestId, float $amount): void
     {
         $db = App::db();
-        $db->beginTransaction();
+        $outerTransaction = $db->inTransaction();
+        if (!$outerTransaction) {
+            $db->beginTransaction();
+        }
         try {
             $stmt = $db->prepare(
                 'UPDATE budgets SET committed_amount = committed_amount + :a WHERE id = :id'
@@ -37,9 +40,13 @@ final class BudgetService
                 'INSERT INTO budget_commitments (budget_id, request_id, amount) VALUES (:b, :r, :a)'
             );
             $ins->execute([':b' => $budgetId, ':r' => $requestId, ':a' => $amount]);
-            $db->commit();
+            if (!$outerTransaction) {
+                $db->commit();
+            }
         } catch (\Throwable $e) {
-            $db->rollBack();
+            if (!$outerTransaction && $db->inTransaction()) {
+                $db->rollBack();
+            }
             throw $e;
         }
     }
