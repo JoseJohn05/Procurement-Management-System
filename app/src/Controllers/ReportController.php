@@ -41,7 +41,9 @@ final class ReportController extends Controller
             )->fetchAll(),
         ];
 
-        $this->view('report/index', ['data' => $data, 'csrf' => $this->csrfToken()]);
+        // Pass report values at the top level: Controller::view() extracts keys into
+        // the view, and EXTR_SKIP would keep a nested 'data' key inaccessible.
+        $this->view('report/index', array_merge($data, ['csrf' => $this->csrfToken()]));
     }
 
     public function download(): void
