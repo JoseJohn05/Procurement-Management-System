@@ -12,7 +12,7 @@ Open `http://localhost/Procurement%20Management%20System/index.php?route=login`,
 | Requester | Create procurement requests and track your own requests |
 | Procurement Officer | Verify suppliers, manage tenders, approve step 1, evaluate bids, issue orders |
 | Procurement Manager | Approve step 2, escalate overdue approvals, evaluate and award |
-| Finance Officer | Manage budgets and view reports; approves large requests (MWK 5,000,000+) |
+| Finance Officer | Manage budgets, view reports, and approve step 3 of requests of MWK 5,000,000 or more |
 | Supplier | Register, upload documents, view invitations, submit bids, track orders/deliveries |
 
 ## Supplier registration
@@ -60,7 +60,7 @@ Open **Purchase orders** to see orders. Open one to see items and delivery recor
 ## Users, passwords and audit
 
 - **Administrator:** open **Reports -> Users** to create accounts, change roles/departments, disable accounts or reset a password (temporary password `Temp@12345`).
-- **Any user:** open **Reports -> Change password** to update your own password; you need your current password.
+- **Any user:** open **Notifications -> Change password** (or **Reports -> Change password** if you have Reports access) to update your own password; you need your current password.
 - **Administrator / Finance:** open **Reports -> Audit log** to see recorded actions. Filter by action or entity (e.g. `supplier`, `tender`).
 
 ## Troubleshooting
