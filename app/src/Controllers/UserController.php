@@ -69,9 +69,7 @@ final class UserController extends Controller
         $this->requirePermission('users.manage');
         $user = $this->findUser((int)$this->input('id', 0));
         if (!$user) {
-            http_response_code(404);
-            echo 'User not found.';
-            return;
+            $this->notFound('User not found.');
         }
         $this->showForm($user, '');
     }
@@ -88,9 +86,7 @@ final class UserController extends Controller
         $id = (int)$this->input('id', 0);
         $user = $this->findUser($id);
         if (!$user) {
-            http_response_code(404);
-            echo 'User not found.';
-            return;
+            $this->notFound('User not found.');
         }
 
         $name = trim((string)$this->input('name', ''));

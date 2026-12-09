@@ -1,15 +1,38 @@
 <?php
 $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$menuAuth = \App\Core\App::auth();
+$can = static fn(string $slug): bool => $menuAuth->hasPermission($slug);
+$isSupplier = $menuAuth->hasRole('supplier');
+$supplierId = (int)($menuAuth->user()['supplier_id'] ?? 0);
+
+// Only show navigation the current role can actually open.
 $nav = [
-    ['label' => 'Dashboard',      'route' => 'dashboard'],
-    ['label' => 'Procurement',    'route' => 'requests'],
-    ['label' => 'Suppliers',      'route' => 'suppliers'],
-    ['label' => 'Tenders & bids', 'route' => 'tenders'],
-    ['label' => 'Supplier evaluation', 'route' => 'evaluations'],
-    ['label' => 'Purchase orders', 'route' => 'orders'],
-    ['label' => 'Budgets',        'route' => (\App\Core\App::auth()->hasPermission('budgets.manage') || \App\Core\App::auth()->hasPermission('reports.view')) ? 'budgets' : ''],
-    ['label' => 'Reports',        'route' => 'reports'],
+    ['label' => 'Dashboard', 'route' => 'dashboard', 'section' => 'dashboard'],
 ];
+if ($can('requests.view_all') || $can('requests.view_own')) {
+    $nav[] = ['label' => 'Procurement', 'route' => 'requests', 'section' => 'requests'];
+}
+if ($can('suppliers.manage')) {
+    $nav[] = ['label' => 'Suppliers', 'route' => 'suppliers', 'section' => 'suppliers'];
+} elseif ($isSupplier && $supplierId > 0) {
+    $nav[] = ['label' => 'My supplier profile', 'route' => 'supplier_view&id=' . $supplierId, 'section' => 'suppliers'];
+}
+if ($can('tenders.manage') || $isSupplier) {
+    $nav[] = ['label' => 'Tenders & bids', 'route' => 'tenders', 'section' => 'tenders'];
+}
+if ($can('bids.evaluate')) {
+    $nav[] = ['label' => 'Supplier evaluation', 'route' => 'evaluations', 'section' => 'evaluations'];
+}
+if ($can('po.manage') || $isSupplier) {
+    $nav[] = ['label' => 'Purchase orders', 'route' => 'orders', 'section' => 'orders'];
+}
+if ($can('budgets.manage') || $can('reports.view')) {
+    $nav[] = ['label' => 'Budgets', 'route' => 'budgets', 'section' => 'budgets'];
+}
+if ($can('reports.view')) {
+    $nav[] = ['label' => 'Reports', 'route' => 'reports', 'section' => 'reports'];
+}
+
 $currentRoute = (string)($_GET['route'] ?? '');
 $section = match (true) {
     str_starts_with($currentRoute, 'request') => 'requests',
@@ -17,6 +40,7 @@ $section = match (true) {
     str_starts_with($currentRoute, 'tender') => 'tenders',
     str_starts_with($currentRoute, 'evaluation') => 'evaluations',
     str_starts_with($currentRoute, 'order') => 'orders',
+    str_starts_with($currentRoute, 'budget') => 'budgets',
     str_starts_with($currentRoute, 'report') => 'reports',
     default => $currentRoute,
 };
@@ -43,11 +67,8 @@ $noticeLabel = 'Notifications' . ($unread > 0 ? ', ' . $unread . ' unread' : '')
     </a>
     <nav class="nav flex-column gap-1" aria-label="Primary">
       <?php foreach ($nav as $item): ?>
-        <?php if ($item['route'] === ''): ?>
-          <span class="nav-link text-white-50 disabled" aria-disabled="true"><?= htmlspecialchars($item['label']) ?> <small>(soon)</small></span>
-        <?php else: ?>
-          <a class="nav-link text-white<?= $section === $item['route'] ? ' active' : '' ?>" href="<?= $base ?>index.php?route=<?= urlencode($item['route']) ?>"<?= $section === $item['route'] ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label']) ?></a>
-        <?php endif; ?>
+        <?php $active = $section === $item['section']; ?>
+        <a class="nav-link text-white<?= $active ? ' active' : '' ?>" href="<?= htmlspecialchars(\App\Core\App::url($item['route'])) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label']) ?></a>
       <?php endforeach; ?>
     </nav>
   </aside>
@@ -58,11 +79,8 @@ $noticeLabel = 'Notifications' . ($unread > 0 ? ', ' . $unread . ' unread' : '')
         <summary>Menu</summary>
         <nav aria-label="Primary">
           <?php foreach ($nav as $item): ?>
-            <?php if ($item['route'] === ''): ?>
-              <span class="mobile-nav__soon"><?= htmlspecialchars($item['label']) ?> (soon)</span>
-            <?php else: ?>
-              <a href="<?= $base ?>index.php?route=<?= urlencode($item['route']) ?>"<?= $section === $item['route'] ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label']) ?></a>
-            <?php endif; ?>
+            <?php $active = $section === $item['section']; ?>
+            <a href="<?= htmlspecialchars(\App\Core\App::url($item['route'])) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($item['label']) ?></a>
           <?php endforeach; ?>
         </nav>
       </details>

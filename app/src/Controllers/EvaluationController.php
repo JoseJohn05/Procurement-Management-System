@@ -69,9 +69,7 @@ final class EvaluationController extends Controller
         $stmt->execute([':id' => $id]);
         $evaluation = $stmt->fetch();
         if (!$evaluation) {
-            http_response_code(404);
-            echo 'Evaluation not found.';
-            return;
+            $this->notFound('Evaluation not found.');
         }
         $scoreStmt = App::db()->prepare(
             'SELECT es.*, ec.name FROM evaluation_scores es JOIN evaluation_criteria ec ON ec.id = es.criterion_id WHERE es.evaluation_id = :e ORDER BY ec.sort_order'
@@ -98,9 +96,7 @@ final class EvaluationController extends Controller
         $stmt->execute([':id' => $evaluationId]);
         $evaluation = $stmt->fetch();
         if (!$evaluation) {
-            http_response_code(404);
-            echo 'Evaluation not found.';
-            return;
+            $this->notFound('Evaluation not found.');
         }
 
         $db = App::db();

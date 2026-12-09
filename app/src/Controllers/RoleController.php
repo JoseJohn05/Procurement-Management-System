@@ -36,9 +36,7 @@ final class RoleController extends Controller
         $this->requirePermission('users.manage');
         $role = $this->findRole((int)$this->input('id', 0));
         if (!$role) {
-            http_response_code(404);
-            echo 'Role not found.';
-            return;
+            $this->notFound('Role not found.');
         }
         $this->showForm($role, '');
     }
@@ -55,9 +53,7 @@ final class RoleController extends Controller
         $roleId = (int)$this->input('id', 0);
         $role = $this->findRole($roleId);
         if (!$role) {
-            http_response_code(404);
-            echo 'Role not found.';
-            return;
+            $this->notFound('Role not found.');
         }
 
         $submitted = $this->input('permissions', []);

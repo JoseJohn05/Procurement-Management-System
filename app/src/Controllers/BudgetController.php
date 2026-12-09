@@ -73,9 +73,7 @@ final class BudgetController extends Controller
         $id = (int)$this->input('id', 0);
         $budget = $this->budgets->detailed($id);
         if (!$budget) {
-            http_response_code(404);
-            echo 'Budget not found.';
-            return;
+            $this->notFound('Budget not found.');
         }
         $this->showForm($budget, '');
     }
@@ -92,9 +90,7 @@ final class BudgetController extends Controller
         $id = (int)$this->input('id', 0);
         $budget = $this->budgets->detailed($id);
         if (!$budget) {
-            http_response_code(404);
-            echo 'Budget not found.';
-            return;
+            $this->notFound('Budget not found.');
         }
 
         $departmentId = (int)$this->input('department_id', 0);
@@ -136,9 +132,7 @@ final class BudgetController extends Controller
         $id = (int)$this->input('id', 0);
         $budget = $this->budgets->detailed($id);
         if (!$budget) {
-            http_response_code(404);
-            echo 'Budget not found.';
-            return;
+            $this->notFound('Budget not found.');
         }
         $this->budgets->update($id, ['status' => 'closed']);
         AuditService::log('close_budget', 'budget', $id);
@@ -149,9 +143,7 @@ final class BudgetController extends Controller
     {
         $this->requireAuth();
         if (!App::auth()->hasPermission('budgets.manage') && !App::auth()->hasPermission('reports.view')) {
-            http_response_code(403);
-            echo '403 - You do not have permission to view budgets.';
-            exit;
+            $this->deny('You do not have permission to view budgets.');
         }
     }
 

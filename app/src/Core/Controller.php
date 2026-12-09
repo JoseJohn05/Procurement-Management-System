@@ -67,9 +67,17 @@ abstract class Controller
     {
         $this->requireAuth();
         if (!App::auth()->hasPermission($slug)) {
-            http_response_code(403);
-            echo '403 - You do not have permission to access this page.';
-            exit;
+            $this->deny();
         }
+    }
+
+    protected function deny(string $message = 'You do not have permission to access this page.'): never
+    {
+        ErrorPage::render(403, $message);
+    }
+
+    protected function notFound(string $message = 'The page or record you requested could not be found.'): never
+    {
+        ErrorPage::render(404, $message);
     }
 }

@@ -19,9 +19,7 @@ final class Router
         $target = $this->routes[$route] ?? null;
 
         if ($target === null) {
-            http_response_code(404);
-            echo '404 - Page not found';
-            return;
+            ErrorPage::render(404, 'The page you requested does not exist.');
         }
 
         $controllerClass = $target['controller'];

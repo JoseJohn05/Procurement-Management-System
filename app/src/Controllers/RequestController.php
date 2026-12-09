@@ -119,9 +119,7 @@ final class RequestController extends Controller
         $id = (int)$this->input('id', 0);
         $request = $this->requests->detailed($id);
         if (!$request) {
-            http_response_code(404);
-            echo 'Request not found.';
-            return;
+            $this->notFound('Request not found.');
         }
         $this->view('request/show', [
             'request'   => $request,
@@ -145,9 +143,7 @@ final class RequestController extends Controller
         $id = (int)$this->input('id', 0);
         $approval = $this->pendingApprovalFor($id);
         if ($approval === null) {
-            http_response_code(403);
-            echo 'No pending approval found for your account on this request.';
-            return;
+            $this->deny('No pending approval found for your account on this request.');
         }
 
         $decision = (string)$this->input('decision', '');
@@ -192,9 +188,7 @@ final class RequestController extends Controller
         $id = (int)$this->input('id', 0);
         $approval = $this->pendingApprovalFor($id);
         if ($approval === null) {
-            http_response_code(403);
-            echo 'No pending approval found for your account.';
-            return;
+            $this->deny('No pending approval found for your account.');
         }
 
         $manager = App::db()->query('SELECT id FROM users WHERE role_id = 4 AND active = 1 ORDER BY id LIMIT 1')->fetchColumn();

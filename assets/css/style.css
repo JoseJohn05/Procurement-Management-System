@@ -237,3 +237,37 @@ a:hover { color: #801b27; }
 @media (prefers-reduced-motion: reduce) {
 	.dash-stat, .dash-action, .dash-signal { transition: none; }
 }
+
+/* Access denied / not found pages */
+.access-body { background: linear-gradient(160deg, #f5f7fa 0%, #eceff4 100%); min-height: 100vh; }
+.access-shell { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
+.access-card {
+	width: min(100%, 560px);
+	background: #fff;
+	border: 1px solid #d8dde3;
+	border-radius: 1.25rem;
+	padding: 2.1rem 2rem 2rem;
+	text-align: center;
+	box-shadow: 0 18px 45px rgba(20, 35, 55, .09);
+	position: relative;
+	overflow: hidden;
+}
+.access-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: #b32635; }
+.access-icon {
+	width: 64px; height: 64px; margin: 0 auto 1rem;
+	border-radius: 50%; display: grid; place-items: center;
+	font-size: 2rem; font-weight: 800; line-height: 1;
+}
+.access-icon--denied { background: #fbe9ec; color: #8f1d2c; border: 2px solid #e4b9bf; }
+.access-icon--missing { background: #eef1f5; color: #344054; border: 2px solid #ccd3dc; }
+.access-code { margin: 0 0 .25rem; font-size: .9rem; font-weight: 800; letter-spacing: .16em; color: #8f1d2c; }
+.access-card h1 { margin: 0 0 .6rem; font-size: 1.8rem; font-weight: 700; letter-spacing: -.02em; }
+.access-message { margin: 0 0 .75rem; color: #3f3f3f; font-size: 1.02rem; }
+.access-hint { margin: 0 auto 1.4rem; max-width: 30rem; color: #5b6470; font-size: .94rem; line-height: 1.5; }
+.access-hint strong { color: #242424; }
+.access-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.access-actions .btn { min-height: 44px; padding: .55rem 1.1rem; }
+@media (max-width: 480px) {
+	.access-card { padding: 1.6rem 1.2rem; }
+	.access-card h1 { font-size: 1.5rem; }
+}

@@ -12,9 +12,7 @@ final class AuditController extends Controller
     {
         $this->requireAuth();
         if (!App::auth()->hasPermission('users.manage') && !App::auth()->hasPermission('reports.view')) {
-            http_response_code(403);
-            echo '403 - You do not have permission to view the audit log.';
-            return;
+            $this->deny('You do not have permission to view the audit log.');
         }
 
         $db = App::db();

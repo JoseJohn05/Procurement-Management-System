@@ -117,18 +117,14 @@ final class TenderController extends Controller
         $id = (int)$this->input('id', 0);
         $tender = $this->tenders->detailed($id);
         if (!$tender) {
-            http_response_code(404);
-            echo 'Tender not found.';
-            return;
+            $this->notFound('Tender not found.');
         }
 
         $canManage = App::auth()->hasPermission('tenders.manage');
         $supplierId = (int)(App::auth()->user()['supplier_id'] ?? 0);
         $isSupplier = App::auth()->hasRole('supplier');
         if ($isSupplier && $tender['status'] !== 'published') {
-            http_response_code(403);
-            echo 'This tender is not open.';
-            return;
+            $this->deny('This tender is not open.');
         }
         $canBid = $isSupplier && $tender['status'] === 'published'
             && strtotime($tender['closing_at']) > time()
@@ -164,9 +160,7 @@ final class TenderController extends Controller
             return;
         }
         if (!$this->tenders->isInvited($id, $supplierId) || $this->hasBid($id, $supplierId)) {
-            http_response_code(403);
-            echo 'You are not eligible to bid (or you already submitted a bid).';
-            return;
+            $this->deny('You are not eligible to bid (or you already submitted a bid).');
         }
 
         $total = max(0.0, (float)$this->input('total_price', 0));

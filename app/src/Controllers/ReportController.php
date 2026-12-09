@@ -58,9 +58,7 @@ final class ReportController extends Controller
             'monthly'   => "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS requests, SUM(total_amount) AS amount FROM procurement_requests GROUP BY month ORDER BY month DESC",
         ];
         if (!isset($reports[$type])) {
-            http_response_code(404);
-            echo 'Unknown report.';
-            return;
+            $this->notFound('Unknown report.');
         }
 
         $rows = App::db()->query($reports[$type])->fetchAll(PDO::FETCH_ASSOC);

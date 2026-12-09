@@ -116,16 +116,12 @@ final class SupplierController extends Controller
         $supplier = $this->suppliers->find($id);
 
         if (!$supplier) {
-            http_response_code(404);
-            echo 'Supplier not found.';
-            return;
+            $this->notFound('Supplier not found.');
         }
 
         $isOwner = (int)(App::auth()->user()['supplier_id'] ?? 0) === $id;
         if (!App::auth()->hasPermission('suppliers.manage') && !$isOwner) {
-            http_response_code(403);
-            echo '403 - Not allowed to view this supplier.';
-            return;
+            $this->deny('Not allowed to view this supplier.');
         }
 
         $this->view('supplier/view', [

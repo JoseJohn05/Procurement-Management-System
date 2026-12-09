@@ -40,15 +40,11 @@ final class OrderController extends Controller
         $stmt->execute([':id' => $id]);
         $order = $stmt->fetch();
         if (!$order) {
-            http_response_code(404);
-            echo 'Purchase order not found.';
-            return;
+            $this->notFound('Purchase order not found.');
         }
         $supplierId = (int)(App::auth()->user()['supplier_id'] ?? 0);
         if (App::auth()->hasRole('supplier') && $supplierId !== (int)$order['supplier_id']) {
-            http_response_code(403);
-            echo 'Not allowed to view this order.';
-            return;
+            $this->deny('Not allowed to view this order.');
         }
 
         $itemStmt = $db->prepare('SELECT * FROM po_items WHERE po_id = :p');
