@@ -51,13 +51,17 @@ final class OrderController extends Controller
         $itemStmt->execute([':p' => $id]);
         $delStmt = $db->prepare('SELECT d.*, u.name AS received_by_name FROM deliveries d LEFT JOIN users u ON u.id = d.received_by WHERE d.po_id = :p ORDER BY d.id DESC');
         $delStmt->execute([':p' => $id]);
+        $invStmt = $db->prepare('SELECT * FROM invoices WHERE po_id = :p ORDER BY id DESC');
+        $invStmt->execute([':p' => $id]);
 
         $this->view('order/show', [
-            'order'      => $order,
-            'items'      => $itemStmt->fetchAll(),
-            'deliveries' => $delStmt->fetchAll(),
-            'canDeliver' => App::auth()->hasPermission('po.manage') || App::auth()->hasRole('supplier'),
-            'csrf'       => $this->csrfToken(),
+            'order'         => $order,
+            'items'         => $itemStmt->fetchAll(),
+            'deliveries'    => $delStmt->fetchAll(),
+            'invoices'      => $invStmt->fetchAll(),
+            'canDeliver'    => App::auth()->hasPermission('po.manage') || App::auth()->hasRole('supplier'),
+            'canSubmitInvoice' => App::auth()->hasRole('supplier'),
+            'csrf'          => $this->csrfToken(),
         ]);
     }
 

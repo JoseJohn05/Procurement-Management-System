@@ -4,7 +4,7 @@ Web-based procurement system with AI-assisted supplier evaluation (Final Year Pr
 
 ## Current state
 
-Implemented: database schema and seed data; authentication and RBAC; role dashboards; supplier registration with document upload and verification; procurement requests with sequential multi-step approval, escalation and real-time budget commitment; tenders with supplier invitations and sealed bids; AI supplier evaluation (deterministic 5 Rs scoring with optional Gemini rationale); purchase orders and delivery tracking; reports and analytics with CSV export.
+Implemented: database schema and seed data; authentication and RBAC; role dashboards; supplier registration with tax information, product categories, certificates and officer approval; procurement requests with project tagging, project-manager material verification, finance budget verification, sequential multi-step approval, escalation and real-time budget commitment; tenders with sealed bids; AI supplier evaluation; purchase orders, delivery tracking and supplier invoice verification; projects, budget alerts and financial reporting; reports, notifications, profiles, account management and audit logging.
 
 ## Requirements
 
@@ -22,6 +22,7 @@ Implemented: database schema and seed data; authentication and RBAC; role dashbo
    C:\xampp\mysql\bin\mysql.exe -uroot ruth_procurement -e "source C:/xampp/htdocs/Procurement Management System/app/database/seed.sql"
    ```
 
+   For an existing installation, apply `app/database/migrations/001_add_profile_picture.sql` and `app/database/migrations/002_roles_projects_invoices.sql` instead of re-importing the seed data.
 3. (Optional) copy `app/config/config.example.php` to `app/config/config.local.php` to change DB credentials, app URL, or Gemini settings. `config.local.php` is git-ignored.
 4. Open: http://localhost/Procurement%20Management%20System/index.php?route=login
 
@@ -32,9 +33,10 @@ Implemented: database schema and seed data; authentication and RBAC; role dashbo
 | Administrator | admin@built-environs.mw | Admin@123 |
 | Procurement Officer | officer@built-environs.mw | Officer@123 |
 | Procurement Manager | manager@built-environs.mw | Manager@123 |
-| Finance Officer | finance@built-environs.mw | Finance@123 |
+| Budget Officer / Finance | finance@built-environs.mw | Finance@123 |
 | Requester | staff@built-environs.mw | Staff@123 |
 | Supplier | supplier@chikondi.mw | Supplier@123 |
+| Project Manager | pm@built-environs.mw | Project@123 |
 
 Do not use these passwords in production.
 

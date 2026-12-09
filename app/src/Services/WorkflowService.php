@@ -11,31 +11,56 @@ final class WorkflowService
     /** Escalate an approval that has passed its due date to the next authority. */
     public const SLA_HOURS = 48;
 
-    public static function start(int $requestId, float $amount): void
+    public static function start(int $requestId, float $amount, ?int $projectId = null): void
     {
         $db = App::db();
         $db->prepare("UPDATE procurement_requests SET status = 'pending_approval' WHERE id = :id")
             ->execute([':id' => $requestId]);
 
-        $steps = [[3, 1]]; // procurement officer, step 1
-        $steps[] = [4, 2]; // procurement manager, step 2
+        // Each entry is [approver user id, step number]. Project requests first go
+        // to the project manager, who verifies the material requirement.
+        $steps = [];
+        $step = 1;
+        if ($projectId !== null && $projectId > 0) {
+            $projectManager = self::projectManager($projectId, $requestId);
+            if ($projectManager !== null) {
+                $steps[] = [$projectManager, $step++];
+            }
+        }
+        $officer = self::firstUserInRole(3, $requestId);
+        if ($officer !== null) {
+            $steps[] = [$officer, $step++];
+        }
+        $manager = self::firstUserInRole(4, $requestId);
+        if ($manager !== null) {
+            $steps[] = [$manager, $step++];
+        }
         if ($amount >= 5000000.00) {
-            $steps[] = [5, 3]; // finance officer for large amounts
+            $finance = self::firstUserInRole(5, $requestId);
+            if ($finance !== null) {
+                $steps[] = [$finance, $step++];
+            }
         }
 
         $due = date('Y-m-d H:i:s', time() + self::SLA_HOURS * 3600);
-        foreach ($steps as [$roleId, $step]) {
-            $user = self::firstUserInRole($roleId, $requestId);
-            if ($user === null) {
-                continue;
-            }
+        foreach ($steps as [$userId, $stepNumber]) {
             $stmt = $db->prepare(
                 'INSERT INTO approvals (request_id, approver_id, step, status, due_at) VALUES (:r, :u, :s, :st, :d)'
             );
-            $stmt->execute([':r' => $requestId, ':u' => $user, ':s' => $step, ':st' => 'pending', ':d' => $due]);
-            $title = 'Approval requested - step ' . $step;
-            NotificationService::notify($user, 'approval_request', $title, 'A procurement request is waiting for your approval.', 'index.php?route=request_view&id=' . $requestId);
+            $stmt->execute([':r' => $requestId, ':u' => $userId, ':s' => $stepNumber, ':st' => 'pending', ':d' => $due]);
+            NotificationService::notify($userId, 'approval_request', 'Approval requested - step ' . $stepNumber, 'A procurement request is waiting for your approval.', 'index.php?route=request_view&id=' . $requestId);
         }
+    }
+
+    private static function projectManager(int $projectId, int $requestId): ?int
+    {
+        $stmt = App::db()->prepare('SELECT manager_user_id FROM projects WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $projectId]);
+        $managerId = (int)$stmt->fetchColumn();
+        if ($managerId > 0) {
+            return $managerId;
+        }
+        return self::firstUserInRole(7, $requestId);
     }
 
     private static function firstUserInRole(int $roleId, int $requestId): ?int

@@ -28,6 +28,8 @@ $router->get('request_store',       \App\Controllers\RequestController::class, '
 $router->get('request_view',        \App\Controllers\RequestController::class, 'show');
 $router->get('request_decision_post', \App\Controllers\RequestController::class, 'decisionPost');
 $router->get('request_escalate_post', \App\Controllers\RequestController::class, 'escalatePost');
+$router->get('budget_verify_post',   \App\Controllers\RequestController::class, 'budgetVerifyPost');
+$router->get('materials_verify_post',\App\Controllers\RequestController::class, 'materialsVerifyPost');
 $router->get('tenders',            \App\Controllers\TenderController::class, 'index');
 $router->get('tender_create',      \App\Controllers\TenderController::class, 'create');
 $router->get('tender_store',       \App\Controllers\TenderController::class, 'store');
@@ -69,6 +71,13 @@ $router->get('profile',             \App\Controllers\UserController::class, 'pro
 $router->get('profile_update_post', \App\Controllers\UserController::class, 'updateProfilePost');
 $router->get('profile_picture',     \App\Controllers\UserController::class, 'avatar');
 $router->get('profile_picture_remove_post', \App\Controllers\UserController::class, 'removePicturePost');
+$router->get('invoices',            \App\Controllers\InvoiceController::class, 'index');
+$router->get('invoice_submit_post', \App\Controllers\InvoiceController::class, 'submitPost');
+$router->get('invoice_verify_post', \App\Controllers\InvoiceController::class, 'verifyPost');
+$router->get('invoice_file',        \App\Controllers\InvoiceController::class, 'file');
+$router->get('projects',            \App\Controllers\ProjectController::class, 'index');
+$router->get('project_create',      \App\Controllers\ProjectController::class, 'create');
+$router->get('project_store',       \App\Controllers\ProjectController::class, 'store');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);

@@ -28,6 +28,14 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
             <?php endforeach; ?>
           </select>
         </div>
+        <div class="col-md-6"><label class="form-label">Project <small class="text-muted">(for construction projects)</small></label>
+          <select class="form-select" name="project_id">
+            <option value="">Not project-related</option>
+            <?php foreach ($projects as $p): ?>
+              <option value="<?= (int)$p['id'] ?>"><?= htmlspecialchars($p['code'] . ' - ' . $p['name']) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
         <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="2"></textarea></div>
       </div>
     </div>

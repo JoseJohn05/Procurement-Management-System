@@ -27,7 +27,7 @@ $canVerify = \App\Core\App::auth()->hasPermission('suppliers.verify');
               <form class="d-inline" method="post" action="<?= $base ?>index.php?route=supplier_verify_post">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($supplier_csrf ?? '') ?>">
                 <input type="hidden" name="id" value="<?= (int)$s['id'] ?>">
-                <button class="btn btn-sm btn-success" name="status" value="verified" type="submit">Verify</button>
+                <button class="btn btn-sm btn-success" name="status" value="verified" type="submit">Approve</button>
                 <button class="btn btn-sm btn-outline-danger" name="status" value="rejected" type="submit">Reject</button>
               </form>
             <?php endif; ?>

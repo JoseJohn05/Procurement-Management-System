@@ -56,11 +56,13 @@ final class RequestModel extends Model
     public function detailed(int $requestId): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT pr.*, d.name AS department_name, u.name AS requester_name, b.financial_year
+            'SELECT pr.*, d.name AS department_name, u.name AS requester_name, b.financial_year,
+                    p.code AS project_code, p.name AS project_name
              FROM procurement_requests pr
              JOIN departments d ON d.id = pr.department_id
              JOIN users u ON u.id = pr.requester_id
              LEFT JOIN budgets b ON b.id = pr.budget_id
+             LEFT JOIN projects p ON p.id = pr.project_id
              WHERE pr.id = :id LIMIT 1'
         );
         $stmt->execute([':id' => $requestId]);

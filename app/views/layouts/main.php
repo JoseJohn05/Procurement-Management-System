@@ -12,6 +12,9 @@ $nav = [
 if ($can('requests.view_all') || $can('requests.view_own')) {
     $nav[] = ['label' => 'Procurement', 'route' => 'requests', 'section' => 'requests'];
 }
+if ($can('users.manage') || $menuAuth->hasRole('project_manager')) {
+    $nav[] = ['label' => 'Projects', 'route' => 'projects', 'section' => 'projects'];
+}
 if ($can('suppliers.manage')) {
     $nav[] = ['label' => 'Suppliers', 'route' => 'suppliers', 'section' => 'suppliers'];
 } elseif ($isSupplier && $supplierId > 0) {
@@ -28,6 +31,9 @@ if ($can('po.manage') || $isSupplier) {
 }
 if ($can('budgets.manage') || $can('reports.view')) {
     $nav[] = ['label' => 'Budgets', 'route' => 'budgets', 'section' => 'budgets'];
+}
+if ($can('invoices.verify')) {
+    $nav[] = ['label' => 'Invoices', 'route' => 'invoices', 'section' => 'invoices'];
 }
 if ($can('reports.view')) {
     $nav[] = ['label' => 'Reports', 'route' => 'reports', 'section' => 'reports'];

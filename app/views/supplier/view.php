@@ -20,6 +20,13 @@ $canVerify = \App\Core\App::auth()->hasPermission('suppliers.verify');
       <div class="card-body">
         <dl class="row mb-0">
           <dt class="col-sm-4">Email</dt><dd class="col-sm-8"><?= htmlspecialchars($supplier['email']) ?></dd>
+          <dt class="col-sm-4">Tax ID</dt><dd class="col-sm-8"><?= htmlspecialchars($supplier['tax_id'] ?: '-') ?></dd>
+          <dt class="col-sm-4">Product categories</dt>
+          <dd class="col-sm-8">
+            <?php if ($categoryNames): ?>
+              <?php foreach ($categoryNames as $name): ?><span class="badge bg-light text-dark border me-1 mb-1"><?= htmlspecialchars($name) ?></span><?php endforeach; ?>
+            <?php else: ?>Not specified<?php endif; ?>
+          </dd>
           <dt class="col-sm-4">Phone</dt><dd class="col-sm-8"><?= htmlspecialchars($supplier['phone'] ?: '-') ?></dd>
           <dt class="col-sm-4">Address</dt><dd class="col-sm-8"><?= nl2br(htmlspecialchars($supplier['address'] ?: '-')) ?></dd>
           <dt class="col-sm-4">Registered</dt><dd class="col-sm-8"><?= htmlspecialchars($supplier['created_at']) ?></dd>
@@ -31,7 +38,7 @@ $canVerify = \App\Core\App::auth()->hasPermission('suppliers.verify');
           <form class="d-flex gap-2 mt-3" method="post" action="<?= $base ?>index.php?route=supplier_verify_post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($supplier_csrf ?? '') ?>">
             <input type="hidden" name="id" value="<?= (int)$supplier['id'] ?>">
-            <button class="btn btn-success btn-sm" name="status" value="verified" type="submit">Verify supplier</button>
+            <button class="btn btn-success btn-sm" name="status" value="verified" type="submit">Approve registration</button>
             <button class="btn btn-outline-danger btn-sm" name="status" value="rejected" type="submit">Reject</button>
           </form>
         <?php endif; ?>

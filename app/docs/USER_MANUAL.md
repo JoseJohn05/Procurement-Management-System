@@ -12,15 +12,24 @@ Open `http://localhost/Procurement%20Management%20System/index.php?route=login`,
 | Requester | Create procurement requests and track your own requests |
 | Procurement Officer | Verify suppliers, manage tenders, approve step 1, evaluate bids, issue orders |
 | Procurement Manager | Approve step 2, escalate overdue approvals, evaluate and award |
-| Finance Officer | Manage budgets, view reports, and approve step 3 of requests of MWK 5,000,000 or more |
+| Budget Officer / Finance | Allocate and maintain budgets, verify request budgets, track expenditure, verify invoices, view financial reports and budget alerts, and approve step 3 of requests of MWK 5,000,000 or more |
+| Project Manager | Initiate project procurement requirements, verify material requirements, and approve project-related purchase requests |
 | Supplier | Register, upload documents, view invitations, submit bids, track orders/deliveries |
 
 ## Supplier registration
 
 1. From the sign-in page, open **Supplier registration** (or the registration form link on the Suppliers page).
-2. Enter company details, email and a password (at least 8 characters).
-3. Attach supporting documents (PDF, image or Word, up to 5 MB each).
-4. Submit. The procurement team reviews and verifies your account; you receive a notification when approved.
+2. Enter company details, company registration number, tax information (TIN), contact details, email and a password (at least 8 characters).
+3. Select the product categories you supply.
+4. Attach company documents, certificates and tax documents (PDF, image or Word, up to 5 MB each).
+5. Submit. A **Procurement Officer** must approve your registration before you can participate in procurement activities; you receive a notification when approved.
+
+### Role responsibilities
+
+- **Procurement Officer:** open **Suppliers** and use **Approve** or **Reject** on pending registrations. Only approved suppliers can be invited to tenders. Officers also manage tenders, evaluate bids and issue purchase orders.
+- **Budget Officer / Finance:** open **Budgets** to allocate and maintain departmental budgets. On each procurement request, use **Verify budget availability**. Open **Invoices** to verify or reject supplier invoices. **Reports** shows expenditure, budget utilisation, budget alerts and a financial CSV export.
+- **Project Manager:** open **Projects** (admin assigns managers) and create procurement requests for a project. On a project request, use **Verify material requirements**, then approve that request when it appears in your approval queue.
+- **Supplier:** after approval, sign in to view invitations, submit bids, track purchase orders and deliveries, and submit invoices against your orders.
 
 ## Creating a procurement request
 

@@ -10,7 +10,8 @@
 | `roles`, `permissions`, `role_permission` | Role-based access control. Permissions are assigned to roles; users inherit them at login. |
 | `departments` | Organisational departments used on requests, budgets and tenders. |
 | `users` | Accounts for all roles; `role_id`, optional `department_id` / `supplier_id`, password hash, active flag and optional `profile_picture` path. |
-| `suppliers`, `supplier_documents` | Supplier profiles, verification status and uploaded company documents. |
+| `suppliers`, `supplier_documents`, `product_categories` | Supplier profiles, tax ID, selected product categories, verification status and uploaded company/certificate/tax documents. |
+| `projects` | Construction projects and their assigned project manager. |
 | `budgets`, `budget_commitments` | Annual departmental budgets and the amounts reserved by approved requests. |
 | `procurement_requests`, `request_items`, `request_attachments` | Requisitions, their line items and optional files. |
 | `approvals`, `escalations` | Sequential approval steps, SLA due dates, decisions and escalation history. |
@@ -18,6 +19,7 @@
 | `bids`, `bid_items` | Sealed supplier bids with price, lead time, items and integrity hash. |
 | `evaluation_criteria`, `evaluations`, `evaluation_scores` | Weighted 5 Rs criteria and stored per-criterion evaluation results. |
 | `purchase_orders`, `po_items`, `deliveries` | Awards, PO lines and delivery tracking. |
+| `invoices` | Supplier invoices against purchase orders and finance verification status. |
 | `notifications` | In-app notices; optional SMTP email is sent from the same events. |
 | `audit_logs` | Immutable record of state-changing actions. |
 
@@ -54,6 +56,11 @@ GET pages only read data. Login/logout change the session, not the database. Eve
 | `profile_update_post` | Edit name/email/phone/picture | `users` UPDATE `name`, `email`, `phone`, `profile_picture`; `audit_logs` INSERT; picture file written to filesystem |
 | `profile_picture_remove_post` | Remove picture | `users` UPDATE `profile_picture` to NULL, `audit_logs` INSERT; file deleted from filesystem |
 | `role_update_post` | Edit role permissions | `role_permission` DELETE + INSERT for that role, `audit_logs` INSERT |
+| `budget_verify_post` | Finance budget verification | `procurement_requests` UPDATE `budget_verified_by/at`, `audit_logs` INSERT |
+| `materials_verify_post` | Project manager material verification | `procurement_requests` UPDATE `materials_verified_by/at`, `audit_logs` INSERT |
+| `invoice_submit_post` | Supplier submits invoice | `invoices` INSERT, `notifications` INSERT to finance, `audit_logs` INSERT, file stored on disk |
+| `invoice_verify_post` | Finance verifies/rejects invoice | `invoices` UPDATE status/verifier/verified_at/note, `notifications` INSERT to supplier, `audit_logs` INSERT |
+| `project_store` | Create project | `projects` INSERT, `audit_logs` INSERT |
 | `report_download` | CSV export | None - read-only GET |
 
 ## 3. Non-form writers
@@ -69,6 +76,7 @@ GET pages only read data. Login/logout change the session, not the database. Eve
 - Supplier documents: `app/storage/uploads/suppliers/{supplier_id}/`
 - Tender documents: `app/storage/uploads/tenders/{tender_id}/`
 - Profile pictures: `app/storage/uploads/profiles/{user_id}/`
+- Invoices: `app/storage/uploads/invoices/{po_id}/`
 
 Database rows in `supplier_documents` and `tender_documents` store the file path and original filename.
 

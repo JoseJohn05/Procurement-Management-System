@@ -21,9 +21,10 @@ final class SupplierController extends Controller
     public function register(): void
     {
         $this->view('supplier/register', [
-            'csrf'  => $this->csrfToken(),
-            'error' => '',
-            'old'   => [],
+            'csrf'       => $this->csrfToken(),
+            'error'      => '',
+            'old'        => [],
+            'categories' => App::db()->query('SELECT * FROM product_categories WHERE active = 1 ORDER BY name')->fetchAll(),
         ], 'auth');
     }
 
@@ -35,13 +36,15 @@ final class SupplierController extends Controller
             return;
         }
 
-        $name     = trim((string)$this->input('company_name', ''));
-        $regNo    = trim((string)$this->input('registration_no', ''));
-        $email    = mb_strtolower(trim((string)$this->input('email', '')));
-        $phone    = trim((string)$this->input('phone', ''));
-        $address  = trim((string)$this->input('address', ''));
-        $password = (string)$this->input('password', '');
-        $old      = compact('name', 'regNo', 'email', 'phone', 'address');
+        $name       = trim((string)$this->input('company_name', ''));
+        $regNo      = trim((string)$this->input('registration_no', ''));
+        $taxId      = trim((string)$this->input('tax_id', ''));
+        $email      = mb_strtolower(trim((string)$this->input('email', '')));
+        $phone      = trim((string)$this->input('phone', ''));
+        $address    = trim((string)$this->input('address', ''));
+        $password   = (string)$this->input('password', '');
+        $categories = $this->input('categories', []);
+        $old        = compact('name', 'regNo', 'taxId', 'email', 'phone', 'address', 'categories');
 
         if ($name === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
             $this->registrationError('Complete all required fields. Password must be at least 8 characters.', $old);
@@ -61,6 +64,8 @@ final class SupplierController extends Controller
             $supplierId = $this->suppliers->insert([
                 'company_name'    => $name,
                 'registration_no' => $regNo,
+                'tax_id'          => $taxId,
+                'product_categories' => json_encode(array_values(array_map('intval', is_array($categories) ? $categories : []))),
                 'email'           => $email,
                 'phone'           => $phone,
                 'address'         => $address,
@@ -83,7 +88,9 @@ final class SupplierController extends Controller
             return;
         }
 
-        $this->storeDocuments($supplierId);
+        $this->storeDocuments($supplierId, 'registration');
+        $this->storeDocuments($supplierId, 'certificate');
+        $this->storeDocuments($supplierId, 'tax');
 
         $staff = $db->query('SELECT id FROM users WHERE role_id IN (1,3)')->fetchAll();
         foreach ($staff as $person) {
@@ -124,11 +131,21 @@ final class SupplierController extends Controller
             $this->deny('Not allowed to view this supplier.');
         }
 
+        $categoryIds = json_decode((string)($supplier['product_categories'] ?? '[]'), true);
+        $categoryNames = [];
+        if (is_array($categoryIds) && $categoryIds !== []) {
+            $placeholders = implode(',', array_fill(0, count($categoryIds), '?'));
+            $catStmt = App::db()->prepare("SELECT name FROM product_categories WHERE id IN ({$placeholders})");
+            $catStmt->execute(array_map('intval', $categoryIds));
+            $categoryNames = $catStmt->fetchAll(\PDO::FETCH_COLUMN);
+        }
+
         $this->view('supplier/view', [
-            'supplier'     => $supplier,
-            'documents'    => $this->suppliers->documents($id),
-            'user'         => App::auth()->user(),
-            'supplier_csrf'=> $this->csrfToken(),
+            'supplier'      => $supplier,
+            'documents'     => $this->suppliers->documents($id),
+            'categoryNames' => $categoryNames,
+            'user'          => App::auth()->user(),
+            'supplier_csrf' => $this->csrfToken(),
         ]);
     }
 
@@ -169,19 +186,21 @@ final class SupplierController extends Controller
     private function registrationError(string $message, array $old): void
     {
         $this->view('supplier/register', [
-            'error' => $message,
-            'csrf'  => $this->csrfToken(),
-            'old'   => $old,
+            'error'      => $message,
+            'csrf'       => $this->csrfToken(),
+            'old'        => $old,
+            'categories' => App::db()->query('SELECT * FROM product_categories WHERE active = 1 ORDER BY name')->fetchAll(),
         ], 'auth');
     }
 
-    private function storeDocuments(int $supplierId): void
+    private function storeDocuments(int $supplierId, string $docType): void
     {
-        if (empty($_FILES['documents'])) {
+        $field = $docType === 'certificate' ? 'certificates' : ($docType === 'tax' ? 'tax_documents' : 'documents');
+        if (empty($_FILES[$field])) {
             return;
         }
 
-        $file = $_FILES['documents'];
+        $file = $_FILES[$field];
         $tmpNames = is_array($file['tmp_name']) ? $file['tmp_name'] : [$file['tmp_name']];
         $cfg = App::config()['upload'];
         $dir = dirname(__DIR__, 2) . '/storage/uploads/suppliers/' . $supplierId;
@@ -207,7 +226,7 @@ final class SupplierController extends Controller
             if (!move_uploaded_file($tmp, $dir . '/' . $stored)) {
                 continue;
             }
-            $this->suppliers->insertDoc($supplierId, 'registration', $dir . '/' . $stored, $original);
+            $this->suppliers->insertDoc($supplierId, $docType, $dir . '/' . $stored, $original);
         }
     }
 }

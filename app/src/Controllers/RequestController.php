@@ -38,6 +38,7 @@ final class RequestController extends Controller
             'csrf'        => $this->csrfToken(),
             'departments' => $db->query('SELECT * FROM departments ORDER BY name')->fetchAll(),
             'budgets'     => $db->query("SELECT b.*, d.name AS department_name FROM budgets b JOIN departments d ON d.id = b.department_id WHERE b.status = 'open' ORDER BY d.name")->fetchAll(),
+            'projects'    => $db->query("SELECT * FROM projects WHERE status = 'active' ORDER BY name")->fetchAll(),
             'error'       => '',
         ]);
     }
@@ -53,6 +54,7 @@ final class RequestController extends Controller
 
         $departmentId = (int)$this->input('department_id', 0);
         $budgetId     = (int)$this->input('budget_id', 0);
+        $projectId    = (int)$this->input('project_id', 0) ?: null;
         $title        = trim((string)$this->input('title', ''));
         $description  = trim((string)$this->input('description', ''));
         $descriptions = $this->input('item_description', []);
@@ -102,10 +104,11 @@ final class RequestController extends Controller
             'description'   => $description,
             'status'        => 'submitted',
             'budget_id'     => $budgetId,
+            'project_id'    => $projectId,
             'total_amount'  => $total,
         ], $items);
 
-        WorkflowService::start($id, $total);
+        WorkflowService::start($id, $total, $projectId);
         $requester = App::auth()->user();
         NotificationService::notify($requester['id'], 'request_submitted', 'Request submitted', "{$reference} was submitted for approval.", 'index.php?route=request_view&id=' . $id);
         AuditService::log('submit_request', 'procurement_request', $id, ['total' => $total]);
@@ -122,12 +125,14 @@ final class RequestController extends Controller
             $this->notFound('Request not found.');
         }
         $this->view('request/show', [
-            'request'   => $request,
-            'items'     => $this->requests->items($id),
-            'approvals' => $this->requests->approvals($id),
-            'canApprove'=> $this->pendingApprovalFor($id) !== null,
-            'canEscalate'=> App::auth()->hasPermission('requests.approve'),
-            'csrf'      => $this->csrfToken(),
+            'request'         => $request,
+            'items'           => $this->requests->items($id),
+            'approvals'       => $this->requests->approvals($id),
+            'canApprove'      => $this->pendingApprovalFor($id) !== null,
+            'canEscalate'     => App::auth()->hasPermission('requests.approve'),
+            'canVerifyBudget' => App::auth()->hasPermission('budgets.manage') && empty($request['budget_verified_at']),
+            'canVerifyMaterials' => App::auth()->hasRole('project_manager') && $request['project_id'] !== null && empty($request['materials_verified_at']),
+            'csrf'            => $this->csrfToken(),
         ]);
     }
 
@@ -215,6 +220,39 @@ final class RequestController extends Controller
         $this->redirect('request_view&id=' . $id);
     }
 
+    public function budgetVerifyPost(): void
+    {
+        $this->requirePermission('budgets.manage');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $id = (int)$this->input('id', 0);
+        App::db()->prepare('UPDATE procurement_requests SET budget_verified_by = :u, budget_verified_at = NOW() WHERE id = :id')
+            ->execute([':u' => App::auth()->id(), ':id' => $id]);
+        AuditService::log('verify_budget', 'procurement_request', $id);
+        $this->redirect('request_view&id=' . $id);
+    }
+
+    public function materialsVerifyPost(): void
+    {
+        $this->requireAuth();
+        if (!App::auth()->hasRole('project_manager')) {
+            $this->deny('Only a project manager can verify material requirements.');
+        }
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $id = (int)$this->input('id', 0);
+        App::db()->prepare('UPDATE procurement_requests SET materials_verified_by = :u, materials_verified_at = NOW() WHERE id = :id')
+            ->execute([':u' => App::auth()->id(), ':id' => $id]);
+        AuditService::log('verify_materials', 'procurement_request', $id);
+        $this->redirect('request_view&id=' . $id);
+    }
+
     private function pendingApprovalFor(int $requestId): ?array
     {
         $stmt = App::db()->prepare(
@@ -235,6 +273,7 @@ final class RequestController extends Controller
             'csrf'        => $this->csrfToken(),
             'departments' => $db->query('SELECT * FROM departments ORDER BY name')->fetchAll(),
             'budgets'     => $db->query("SELECT b.*, d.name AS department_name FROM budgets b JOIN departments d ON d.id = b.department_id WHERE b.status = 'open' ORDER BY d.name")->fetchAll(),
+            'projects'    => $db->query("SELECT * FROM projects WHERE status = 'active' ORDER BY name")->fetchAll(),
             'error'       => $message,
         ]);
     }

@@ -20,7 +20,22 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
         <p class="mb-2"><?= nl2br(htmlspecialchars($request['description'] ?: 'No description.')) ?></p>
         <dl class="row mb-0">
           <dt class="col-sm-4">Budget</dt><dd class="col-sm-8"><?= htmlspecialchars($request['financial_year'] ?: '-') ?></dd>
+          <dt class="col-sm-4">Project</dt><dd class="col-sm-8"><?= htmlspecialchars($request['project_code'] ? ($request['project_code'] . ' - ' . $request['project_name']) : 'Not project-related') ?></dd>
           <dt class="col-sm-4">Total amount</dt><dd class="col-sm-8 fw-semibold">MWK <?= number_format((float)$request['total_amount'], 2) ?></dd>
+          <dt class="col-sm-4">Budget verified</dt>
+          <dd class="col-sm-8">
+            <?php if ($request['budget_verified_at']): ?>
+              <span class="badge bg-success">Verified</span> <small class="text-muted"><?= htmlspecialchars($request['budget_verified_at']) ?></small>
+            <?php else: ?><span class="badge bg-secondary">Pending</span><?php endif; ?>
+          </dd>
+          <?php if ($request['project_id']): ?>
+            <dt class="col-sm-4">Materials verified</dt>
+            <dd class="col-sm-8">
+              <?php if ($request['materials_verified_at']): ?>
+                <span class="badge bg-success">Verified</span> <small class="text-muted"><?= htmlspecialchars($request['materials_verified_at']) ?></small>
+              <?php else: ?><span class="badge bg-secondary">Pending</span><?php endif; ?>
+            </dd>
+          <?php endif; ?>
           <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8"><?= htmlspecialchars($request['created_at']) ?></dd>
         </dl>
       </div>
@@ -65,6 +80,28 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
         </ol>
       </div>
     </div>
+
+    <?php if ($canVerifyBudget || $canVerifyMaterials): ?>
+      <div class="card shadow-sm mb-3 border-info">
+        <div class="card-header bg-white"><strong>Verification</strong></div>
+        <div class="card-body d-flex flex-wrap gap-2">
+          <?php if ($canVerifyBudget): ?>
+            <form method="post" action="<?= $base ?>index.php?route=budget_verify_post">
+              <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+              <input type="hidden" name="id" value="<?= (int)$request['id'] ?>">
+              <button class="btn btn-sm btn-outline-primary" type="submit">Verify budget availability</button>
+            </form>
+          <?php endif; ?>
+          <?php if ($canVerifyMaterials): ?>
+            <form method="post" action="<?= $base ?>index.php?route=materials_verify_post">
+              <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+              <input type="hidden" name="id" value="<?= (int)$request['id'] ?>">
+              <button class="btn btn-sm btn-outline-dark" type="submit">Verify material requirements</button>
+            </form>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endif; ?>
 
     <?php if ($canApprove): ?>
       <div class="card shadow-sm border-primary">

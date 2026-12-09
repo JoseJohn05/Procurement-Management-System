@@ -55,6 +55,17 @@ Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The 
 
 No tier awards a contract automatically; a human confirms the award.
 
+## Role responsibility modules
+
+- **Supplier approval:** `SupplierController::verifyPost()` sets `status`, `verified_by` and `verified_at`. Only verified suppliers are invited when a tender is published, and `TenderController::bidPost()` checks the invitation.
+- **Supplier registration data:** `suppliers.tax_id`, `suppliers.product_categories` (JSON array of `product_categories.id`) and `supplier_documents.doc_type` values `registration`, `certificate` and `tax`.
+- **Projects / Project Manager:** `projects` links a manager user (`role_id = 7`). `procurement_requests.project_id` tags requests to a project. `WorkflowService::start()` inserts an approval step for the project manager before the officer. `RequestController::materialsVerifyPost()` sets `materials_verified_by/at`.
+- **Budget verification:** `RequestController::budgetVerifyPost()` sets `budget_verified_by/at` for users with `budgets.manage` (admin and Budget Officer/Finance).
+- **Invoices:** suppliers submit against a purchase order (`InvoiceController::submitPost()`); finance users with `invoices.verify` verify or reject. Files are stored in `app/storage/uploads/invoices/{po_id}/`.
+- **Budget alerts and financial reporting:** `ReportController` lists budgets at 90%+ utilisation and offers a `finance` CSV report.
+
+Migration `app/database/migrations/002_roles_projects_invoices.sql` applies all of the above to an existing installation.
+
 ## User profiles
 
 `UserController::profile()` renders `app/views/user/profile.php`, which combines personal-detail editing and password change in one place. The legacy `password_change` route now redirects to `profile`.

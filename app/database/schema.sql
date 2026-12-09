@@ -82,6 +82,8 @@ CREATE TABLE suppliers (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   company_name VARCHAR(190) NOT NULL,
   registration_no VARCHAR(80) NULL,
+  tax_id VARCHAR(80) NULL,
+  product_categories TEXT NULL,
   email VARCHAR(190) NOT NULL UNIQUE,
   phone VARCHAR(40) NULL,
   address TEXT NULL,
@@ -135,6 +137,11 @@ CREATE TABLE procurement_requests (
   description TEXT NULL,
   status ENUM('draft','submitted','pending_approval','approved','rejected','cancelled','completed') NOT NULL DEFAULT 'draft',
   budget_id INT UNSIGNED NULL,
+  project_id INT UNSIGNED NULL,
+  budget_verified_by INT UNSIGNED NULL,
+  budget_verified_at DATETIME NULL,
+  materials_verified_by INT UNSIGNED NULL,
+  materials_verified_at DATETIME NULL,
   total_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
@@ -348,4 +355,40 @@ CREATE TABLE audit_logs (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id),
   INDEX idx_audit_created (created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE product_categories (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL UNIQUE,
+  active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE projects (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(40) NOT NULL UNIQUE,
+  name VARCHAR(190) NOT NULL,
+  description TEXT NULL,
+  manager_user_id INT UNSIGNED NULL,
+  status ENUM('active','closed') NOT NULL DEFAULT 'active',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (manager_user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE invoices (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reference VARCHAR(40) NOT NULL UNIQUE,
+  po_id INT UNSIGNED NOT NULL,
+  supplier_id INT UNSIGNED NOT NULL,
+  invoice_no VARCHAR(80) NOT NULL,
+  amount DECIMAL(14,2) NOT NULL,
+  file_path VARCHAR(500) NULL,
+  original_name VARCHAR(255) NULL,
+  status ENUM('pending','verified','rejected') NOT NULL DEFAULT 'pending',
+  verified_by INT UNSIGNED NULL,
+  verified_at DATETIME NULL,
+  note TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE CASCADE,
+  FOREIGN KEY (supplier_id) REFERENCES suppliers(id),
+  FOREIGN KEY (verified_by) REFERENCES users(id)
 ) ENGINE=InnoDB;

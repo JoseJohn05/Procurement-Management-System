@@ -7,6 +7,7 @@ $reports = [
     ['budget', 'Budget utilisation report'],
     ['bidding', 'Bidding report'],
     ['monthly', 'Monthly procurement summary'],
+    ['finance', 'Financial report'],
 ];
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -29,6 +30,20 @@ $reports = [
   <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Active tenders</div><div class="display-6"><?= (int)($d['tenderStats']['active'] ?? 0) ?></div></div></div></div>
   <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Awarded tenders</div><div class="display-6"><?= (int)($d['tenderStats']['completed'] ?? 0) ?></div></div></div></div>
 </div>
+
+<?php if (!empty($d['alerts'])): ?>
+  <div class="card shadow-sm border-danger mb-4">
+    <div class="card-header bg-white text-danger"><strong>Budget alerts</strong></div>
+    <div class="card-body">
+      <?php foreach ($d['alerts'] as $alert): ?>
+        <div class="d-flex justify-content-between border-bottom py-2 small">
+          <span><?= htmlspecialchars($alert['name'] . ' - ' . $alert['financial_year']) ?></span>
+          <strong><?= htmlspecialchars($alert['utilisation']) ?>% committed</strong>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+<?php endif; ?>
 
 <div class="row g-4">
   <div class="col-lg-6">

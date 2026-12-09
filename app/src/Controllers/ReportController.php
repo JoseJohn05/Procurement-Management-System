@@ -39,6 +39,13 @@ final class ReportController extends Controller
                 "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS requests, SUM(total_amount) AS amount
                  FROM procurement_requests GROUP BY month ORDER BY month DESC LIMIT 6"
             )->fetchAll(),
+            'alerts' => $db->query(
+                "SELECT d.name, b.financial_year, b.total_amount, b.committed_amount,
+                        ROUND(b.committed_amount / NULLIF(b.total_amount,0) * 100, 1) AS utilisation
+                 FROM budgets b JOIN departments d ON d.id = b.department_id
+                 WHERE b.status = 'open' AND b.committed_amount >= b.total_amount * 0.9
+                 ORDER BY utilisation DESC"
+            )->fetchAll(),
         ];
 
         // Pass report values at the top level: Controller::view() extracts keys into
@@ -56,6 +63,11 @@ final class ReportController extends Controller
             'budget'    => "SELECT d.name AS department, b.financial_year, b.total_amount, b.committed_amount FROM budgets b JOIN departments d ON d.id = b.department_id",
             'bidding'   => "SELECT t.reference, t.title, s.company_name, b.total_price, b.lead_time_days, b.status FROM bids b JOIN tenders t ON t.id = b.tender_id JOIN suppliers s ON s.id = b.supplier_id",
             'monthly'   => "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS requests, SUM(total_amount) AS amount FROM procurement_requests GROUP BY month ORDER BY month DESC",
+            'finance'   => "SELECT pr.reference, pr.title, d.name AS department, pr.total_amount, pr.status,
+                                   b.financial_year, b.total_amount AS budget_total, b.committed_amount
+                            FROM procurement_requests pr JOIN departments d ON d.id = pr.department_id
+                            LEFT JOIN budgets b ON b.id = pr.budget_id
+                            ORDER BY pr.id DESC",
         ];
         if (!isset($reports[$type])) {
             $this->notFound('Unknown report.');
