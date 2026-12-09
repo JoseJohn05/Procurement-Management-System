@@ -62,6 +62,9 @@ $router->get('user_reset_post',   \App\Controllers\UserController::class, 'reset
 $router->get('password_change',   \App\Controllers\UserController::class, 'changePassword');
 $router->get('password_change_post', \App\Controllers\UserController::class, 'changePasswordPost');
 $router->get('audit',             \App\Controllers\AuditController::class, 'index');
+$router->get('roles',             \App\Controllers\RoleController::class, 'index');
+$router->get('role_edit',         \App\Controllers\RoleController::class, 'edit');
+$router->get('role_update_post',  \App\Controllers\RoleController::class, 'updatePost');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);

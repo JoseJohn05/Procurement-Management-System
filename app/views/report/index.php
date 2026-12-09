@@ -19,6 +19,7 @@ $reports = [
     <?php endif; ?>
     <?php if (\App\Core\App::auth()->hasPermission('users.manage')): ?>
       <a class="btn btn-outline-primary btn-sm" href="<?= $base ?>index.php?route=users">Users</a>
+      <a class="btn btn-outline-primary btn-sm" href="<?= $base ?>index.php?route=roles">Role permissions</a>
     <?php endif; ?>
   </div>
 </div>

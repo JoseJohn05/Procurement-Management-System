@@ -3,7 +3,10 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div><h1 class="h3 mb-1">Users</h1><p class="text-muted mb-0">Accounts, roles and access</p></div>
-  <a class="btn btn-primary btn-sm" href="<?= $base ?>index.php?route=user_create">New user</a>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=roles">Role permissions</a>
+    <a class="btn btn-primary btn-sm" href="<?= $base ?>index.php?route=user_create">New user</a>
+  </div>
 </div>
 
 <div class="card shadow-sm">

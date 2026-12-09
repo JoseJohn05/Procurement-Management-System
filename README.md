@@ -65,6 +65,7 @@ app/storage/              uploads and logs (git-ignored content)
 - `app/docs/TECHNICAL_DOCUMENTATION.md` - technical documentation
 - `app/docs/Ruth-Final-Report.docx` - final project report (regenerate with `python app/scripts/build_report.py`)
 - `app/docs/diagrams/` - ERD, use case, class, sequence and activity diagrams (Mermaid)
+- `app/docs/DATA_DICTIONARY.md` - table inventory and form-to-table matrix
 
 ## Remaining work
 
