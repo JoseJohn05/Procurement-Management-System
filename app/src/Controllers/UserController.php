@@ -137,12 +137,106 @@ final class UserController extends Controller
 
     public function changePassword(): void
     {
+        // Legacy route: password change now lives on the profile page.
         $this->requireAuth();
-        $this->view('user/change_password', [
-            'csrf' => $this->csrfToken(),
-            'error' => '',
-            'message' => '',
-        ]);
+        $this->redirect('profile');
+    }
+
+    public function profile(): void
+    {
+        $this->requireAuth();
+        $this->showProfile('', '', 'profile');
+    }
+
+    public function updateProfilePost(): void
+    {
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+
+        $id = App::auth()->id();
+        $name = trim((string)$this->input('name', ''));
+        $email = mb_strtolower(trim((string)$this->input('email', '')));
+        $phone = trim((string)$this->input('phone', ''));
+
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->showProfile('Provide a name and a valid email address.', '', 'profile');
+            return;
+        }
+        if ($this->emailTaken($email, $id)) {
+            $this->showProfile('That email address is already in use.', '', 'profile');
+            return;
+        }
+
+        $current = $this->findUser($id);
+        $picturePath = $current['profile_picture'] ?? null;
+
+        if ($this->input('remove_picture', '0') === '1') {
+            $this->removePictureFile($id);
+            $picturePath = null;
+        } elseif (!empty($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] === UPLOAD_ERR_OK) {
+            $picture = $this->storePicture($id);
+            if ($picture === null) {
+                $this->showProfile('The picture could not be uploaded. Use a JPG, PNG, GIF or WEBP image under 5 MB.', '', 'profile');
+                return;
+            }
+            $this->removePictureFile($id, $picture);
+            $picturePath = $picture;
+        }
+
+        App::db()->prepare('UPDATE users SET name = :n, email = :e, phone = :ph, profile_picture = :pic WHERE id = :id')
+            ->execute([
+                ':n' => $name, ':e' => $email, ':ph' => $phone,
+                ':pic' => $picturePath, ':id' => $id,
+            ]);
+
+        $_SESSION['user']['name'] = $name;
+        $_SESSION['user']['email'] = $email;
+        $_SESSION['user']['picture'] = $picturePath;
+
+        AuditService::log('update_profile', 'user', $id);
+        $this->redirect('profile&saved=1');
+    }
+
+    public function removePicturePost(): void
+    {
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $id = App::auth()->id();
+        $this->removePictureFile($id);
+        App::db()->prepare('UPDATE users SET profile_picture = NULL WHERE id = :id')->execute([':id' => $id]);
+        $_SESSION['user']['picture'] = null;
+        AuditService::log('remove_picture', 'user', $id);
+        $this->redirect('profile&saved=1');
+    }
+
+    public function avatar(): void
+    {
+        $this->requireAuth();
+        $id = (int)$this->input('id', 0);
+        $user = $this->findUser($id);
+        $relative = $user['profile_picture'] ?? null;
+        $base = dirname(__DIR__, 2) . '/storage/uploads/';
+        $path = $relative ? $base . $relative : '';
+        $real = $path !== '' && is_file($path) ? realpath($path) : false;
+        if (!$user || !$real || !str_starts_with($real, realpath($base))) {
+            http_response_code(404);
+            echo 'No profile picture.';
+            return;
+        }
+        $path = $real;
+        $mime = function_exists('mime_content_type') ? mime_content_type($path) : 'image/png';
+        header('Content-Type: ' . ($mime ?: 'image/png'));
+        header('Cache-Control: private, max-age=3600');
+        readfile($path);
+        exit;
     }
 
     public function changePasswordPost(): void
@@ -172,16 +266,14 @@ final class UserController extends Controller
         }
 
         if ($error !== '') {
-            $this->view('user/change_password', ['csrf' => $this->csrfToken(), 'error' => $error, 'message' => '']);
+            $this->showProfile('', $error, 'password');
             return;
         }
 
         App::db()->prepare('UPDATE users SET password_hash = :p WHERE id = :id')
             ->execute([':p' => password_hash($new, PASSWORD_DEFAULT), ':id' => App::auth()->id()]);
         AuditService::log('change_password', 'user', App::auth()->id());
-        $this->view('user/change_password', [
-            'csrf' => $this->csrfToken(), 'error' => '', 'message' => 'Your password has been changed.',
-        ]);
+        $this->showProfile('', 'Your password has been changed.', 'password');
     }
 
     private function insertUser(array $data): int
@@ -217,6 +309,72 @@ final class UserController extends Controller
         $stmt = App::db()->prepare('SELECT COUNT(*) FROM roles WHERE id = :id');
         $stmt->execute([':id' => $roleId]);
         return (int)$stmt->fetchColumn() > 0;
+    }
+
+    private function showProfile(string $error = '', string $message = '', string $focus = 'profile'): void
+    {
+        $id = App::auth()->id();
+        $profile = $this->findUser($id);
+        $stmt = App::db()->prepare(
+            'SELECT r.name AS role_name, d.name AS department_name, s.company_name
+             FROM users u JOIN roles r ON r.id = u.role_id
+             LEFT JOIN departments d ON d.id = u.department_id
+             LEFT JOIN suppliers s ON s.id = u.supplier_id WHERE u.id = :id LIMIT 1'
+        );
+        $stmt->execute([':id' => $id]);
+        $context = $stmt->fetch() ?: [];
+
+        $this->view('user/profile', [
+            'profile'        => $profile,
+            'roleName'       => $context['role_name'] ?? '',
+            'departmentName' => $context['department_name'] ?? '',
+            'supplierName'   => $context['company_name'] ?? '',
+            'error'          => $error,
+            'message'        => $message,
+            'focus'          => $focus,
+            'saved'          => isset($_GET['saved']),
+            'csrf'           => $this->csrfToken(),
+        ]);
+    }
+
+    private function storePicture(int $id): ?string
+    {
+        $file = $_FILES['profile_picture'] ?? null;
+        if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 5242880) {
+            return null;
+        }
+        $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+            return null;
+        }
+        if (@getimagesize($file['tmp_name']) === false) {
+            return null;
+        }
+
+        $dir = dirname(__DIR__, 2) . '/storage/uploads/profiles/' . $id;
+        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+            return null;
+        }
+        $name = bin2hex(random_bytes(12)) . '.' . $ext;
+        if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
+            return null;
+        }
+        return 'profiles/' . $id . '/' . $name;
+    }
+
+    private function removePictureFile(int $id, ?string $keepPath = null): void
+    {
+        $dir = dirname(__DIR__, 2) . '/storage/uploads/profiles/' . $id;
+        if (!is_dir($dir)) {
+            return;
+        }
+        $keep = $keepPath ? basename($keepPath) : null;
+        foreach (glob($dir . '/*') ?: [] as $file) {
+            if ($keep !== null && basename($file) === $keep) {
+                continue;
+            }
+            @unlink($file);
+        }
     }
 
     private function showForm(?array $user, string $error): void

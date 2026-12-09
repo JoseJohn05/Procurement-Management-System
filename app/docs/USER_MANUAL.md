@@ -57,10 +57,19 @@ Open **Purchase orders** to see orders. Open one to see items and delivery recor
 - **Reports** shows expenditure by department, budget utilisation, tender counts, supplier rankings, monthly statistics, and five downloadable CSV reports.
 - The **Notifications** button in the header shows unread items; click **Open** to go to the related record.
 
+## My profile
+
+Every signed-in user can click their name or avatar in the top-right corner to open **My profile**. The page has two areas:
+
+- **Personal details:** change your full name, email address and phone number. You can upload a JPG, PNG, GIF or WEBP picture (maximum 5 MB) or remove the current one.
+- **Change password:** enter your current password, then the new password twice (at least 8 characters).
+
+After saving, your name/email and avatar update throughout the system.
+
 ## Users, passwords and audit
 
 - **Administrator:** open **Reports -> Users** to create accounts, change roles/departments, disable accounts or reset a password (temporary password `Temp@12345`).
-- **Any user:** open **Notifications -> Change password** (or **Reports -> Change password** if you have Reports access) to update your own password; you need your current password.
+- **Any user:** click your name or avatar in the header to open **My profile**. There you can edit your name, email and phone number, upload or remove a profile picture, and change your password (current password required).
 - **Administrator / Finance:** open **Reports -> Audit log** to see recorded actions. Filter by action or entity (e.g. `supplier`, `tender`).
 
 ## Troubleshooting

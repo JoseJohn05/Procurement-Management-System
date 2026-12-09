@@ -12,7 +12,7 @@ $reports = [
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div><h1 class="h3 mb-1">Reports & analytics</h1><p class="text-muted mb-0">Procurement performance overview</p></div>
   <div class="d-flex gap-2">
-    <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=password_change">Change password</a>
+    <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=profile">My profile</a>
     <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=audit">Audit log</a>
     <?php if (\App\Core\App::auth()->hasPermission('budgets.manage')): ?>
       <a class="btn btn-outline-primary btn-sm" href="<?= $base ?>index.php?route=budgets">Manage budgets</a>

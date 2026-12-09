@@ -55,6 +55,12 @@ Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The 
 
 No tier awards a contract automatically; a human confirms the award.
 
+## User profiles
+
+`UserController::profile()` renders `app/views/user/profile.php`, which combines personal-detail editing and password change in one place. The legacy `password_change` route now redirects to `profile`.
+
+Profile pictures are stored in `app/storage/uploads/profiles/{user_id}/` and the database stores a relative path in `users.profile_picture`. `profile_picture` route streams the image after a `realpath()` containment check. Upgrades apply `app/database/migrations/001_add_profile_picture.sql`.
+
 ## Administration
 
 `UserController` provides account creation, editing, deactivation and administrator password reset (temporary `Temp@12345`), plus a self-service password change for any signed-in user. `AuditController` lists `audit_logs` (latest 200) with optional action/entity filters. Both are linked from the Reports page so the primary navigation file can remain independently customised.

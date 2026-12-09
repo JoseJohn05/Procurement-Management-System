@@ -9,7 +9,7 @@
 |---|---|
 | `roles`, `permissions`, `role_permission` | Role-based access control. Permissions are assigned to roles; users inherit them at login. |
 | `departments` | Organisational departments used on requests, budgets and tenders. |
-| `users` | Accounts for all roles; `role_id`, optional `department_id` / `supplier_id`, password hash, active flag. |
+| `users` | Accounts for all roles; `role_id`, optional `department_id` / `supplier_id`, password hash, active flag and optional `profile_picture` path. |
 | `suppliers`, `supplier_documents` | Supplier profiles, verification status and uploaded company documents. |
 | `budgets`, `budget_commitments` | Annual departmental budgets and the amounts reserved by approved requests. |
 | `procurement_requests`, `request_items`, `request_attachments` | Requisitions, their line items and optional files. |
@@ -50,7 +50,9 @@ GET pages only read data. Login/logout change the session, not the database. Eve
 | `user_store` | Create account | `users` INSERT, `audit_logs` INSERT |
 | `user_update_post` | Edit account | `users` UPDATE, `audit_logs` INSERT |
 | `user_reset_post` | Admin password reset | `users` UPDATE `password_hash`, `audit_logs` INSERT |
-| `password_change_post` | Self-service change | `users` UPDATE `password_hash`, `audit_logs` INSERT |
+| `password_change_post` | Self-service change (from My profile) | `users` UPDATE `password_hash`, `audit_logs` INSERT |
+| `profile_update_post` | Edit name/email/phone/picture | `users` UPDATE `name`, `email`, `phone`, `profile_picture`; `audit_logs` INSERT; picture file written to filesystem |
+| `profile_picture_remove_post` | Remove picture | `users` UPDATE `profile_picture` to NULL, `audit_logs` INSERT; file deleted from filesystem |
 | `role_update_post` | Edit role permissions | `role_permission` DELETE + INSERT for that role, `audit_logs` INSERT |
 | `report_download` | CSV export | None - read-only GET |
 
@@ -66,6 +68,7 @@ GET pages only read data. Login/logout change the session, not the database. Eve
 
 - Supplier documents: `app/storage/uploads/suppliers/{supplier_id}/`
 - Tender documents: `app/storage/uploads/tenders/{tender_id}/`
+- Profile pictures: `app/storage/uploads/profiles/{user_id}/`
 
 Database rows in `supplier_documents` and `tender_documents` store the file path and original filename.
 

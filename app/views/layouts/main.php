@@ -87,7 +87,15 @@ $noticeLabel = 'Notifications' . ($unread > 0 ? ', ' . $unread . ' unread' : '')
       <a class="navbar-brand d-md-none mb-0" href="<?= $base ?>index.php?route=dashboard">Procurement</a>
       <div class="ms-auto d-flex align-items-center gap-2 gap-sm-3">
         <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=notifications"><?= htmlspecialchars($noticeLabel) ?></a>
-        <span class="small text-muted d-none d-sm-inline"><?= htmlspecialchars($auth->user()['name'] ?? '') ?> &middot; <?= htmlspecialchars($auth->user()['role_name'] ?? '') ?></span>
+        <?php $avatar = $menuAuth->user()['picture'] ?? null; ?>
+        <a class="text-decoration-none d-flex align-items-center gap-2" href="<?= htmlspecialchars(\App\Core\App::url('profile')) ?>" title="My profile">
+          <?php if ($avatar): ?>
+            <img class="header-avatar" src="<?= htmlspecialchars($base) ?>index.php?route=profile_picture&id=<?= (int)$menuAuth->id() ?>" alt="Profile picture">
+          <?php else: ?>
+            <span class="header-avatar header-avatar--placeholder" aria-hidden="true"><?= strtoupper(substr((string)($menuAuth->user()['name'] ?? '?'), 0, 1)) ?></span>
+          <?php endif; ?>
+          <span class="small text-muted d-none d-sm-inline"><?= htmlspecialchars($auth->user()['name'] ?? '') ?> &middot; <?= htmlspecialchars($auth->user()['role_name'] ?? '') ?></span>
+        </a>
         <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=logout">Sign out</a>
       </div>
     </header>

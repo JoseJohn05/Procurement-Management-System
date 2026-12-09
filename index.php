@@ -65,6 +65,10 @@ $router->get('audit',             \App\Controllers\AuditController::class, 'inde
 $router->get('roles',             \App\Controllers\RoleController::class, 'index');
 $router->get('role_edit',         \App\Controllers\RoleController::class, 'edit');
 $router->get('role_update_post',  \App\Controllers\RoleController::class, 'updatePost');
+$router->get('profile',             \App\Controllers\UserController::class, 'profile');
+$router->get('profile_update_post', \App\Controllers\UserController::class, 'updateProfilePost');
+$router->get('profile_picture',     \App\Controllers\UserController::class, 'avatar');
+$router->get('profile_picture_remove_post', \App\Controllers\UserController::class, 'removePicturePost');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);
