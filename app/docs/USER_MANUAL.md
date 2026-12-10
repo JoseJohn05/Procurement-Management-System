@@ -72,6 +72,10 @@ Open **Purchase orders** to see orders. Open one to see items and delivery recor
 - **Reports** shows expenditure by department, budget utilisation, tender counts, supplier rankings, monthly statistics, and five downloadable CSV reports.
 - The **Notifications** button in the header shows unread items; click **Open** to go to the related record.
 
+## Admin console
+
+Administrators have an **Admin console** in the menu (`?route=admin`). It combines system metric cards (users needing activation, roles, supplier approvals, pending approvals, open tenders, invoices to verify), the full user table with Edit and Setup/Reset actions, a role summary, recent audit activity, and a quick-create user form that generates an activation link.
+
 ## Account activation
 
 Real staff accounts are created without a password. An administrator opens **Users**, selects **Setup link** for a person, and privately sends the one-time link (valid 24 hours). The staff member opens it and chooses their own password. Admins can use the same action to issue a password reset link. During an emergency, a Director or the Finance Director can **waive** a blocking approval step from the request page by entering a mandatory reason; the waiver is recorded and shown as "Waived" in the timeline.

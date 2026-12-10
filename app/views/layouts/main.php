@@ -6,10 +6,12 @@ $isSupplier = $menuAuth->hasRole('supplier');
 $supplierId = (int)($menuAuth->user()['supplier_id'] ?? 0);
 
 // Only show navigation the current role can actually open.
-$nav = [
-    ['label' => 'Dashboard', 'route' => 'dashboard', 'section' => 'dashboard'],
-    ['label' => 'Organisation', 'route' => 'organisation', 'section' => 'organisation'],
-];
+$nav = [];
+if ($can('users.manage')) {
+    $nav[] = ['label' => 'Admin console', 'route' => 'admin', 'section' => 'admin'];
+}
+$nav[] = ['label' => 'Dashboard', 'route' => 'dashboard', 'section' => 'dashboard'];
+$nav[] = ['label' => 'Organisation', 'route' => 'organisation', 'section' => 'organisation'];
 if ($can('requests.view_all') || $can('requests.view_own')) {
     $nav[] = ['label' => 'Procurement', 'route' => 'requests', 'section' => 'requests'];
 }

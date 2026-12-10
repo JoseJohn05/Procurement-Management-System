@@ -4,7 +4,7 @@ Web-based procurement system with AI-assisted supplier evaluation (Final Year Pr
 
 ## Current state
 
-Implemented: database schema and seed data; authentication and RBAC with one-time account activation (staff choose their own passwords); real company hierarchy with designations, supervisors and an organisation chart; rule-based approvals with amount thresholds, blocking/advisory reviews and audited emergency waivers; supplier registration with tax information, product categories, certificates and officer approval; procurement requests with project tagging, mandatory quantity verification, project-manager material verification, finance budget verification and real-time budget commitment; tenders, sealed bids, AI evaluation, purchase orders, delivery tracking, supplier invoices, budget alerts, financial reporting, profiles, notifications and audit logging.
+Implemented: database schema and seed data; authentication and RBAC with one-time account activation (staff choose their own passwords); real company hierarchy with designations, supervisors and an organisation chart; rule-based approvals with amount thresholds, blocking/advisory reviews and audited emergency waivers; supplier registration with tax information, product categories, certificates and officer approval; procurement requests with project tagging, mandatory quantity verification, project-manager material verification, finance budget verification and real-time budget commitment; tenders, sealed bids, AI evaluation, purchase orders, delivery tracking, supplier invoices, budget alerts, financial reporting, profiles, notifications, a combined admin console (system metrics plus user management) and audit logging.
 
 ## Requirements
 

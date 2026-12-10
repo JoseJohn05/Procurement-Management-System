@@ -69,6 +69,8 @@ $router->get('user_setup_link_post', \App\Controllers\UserController::class, 'se
 $router->get('account_setup',     \App\Controllers\UserController::class, 'accountSetup');
 $router->get('account_setup_post',\App\Controllers\UserController::class, 'accountSetupPost');
 $router->get('organisation',       \App\Controllers\OrgController::class, 'index');
+$router->get('admin',              \App\Controllers\AdminController::class, 'index');
+$router->get('admin_user_store',   \App\Controllers\AdminController::class, 'userStore');
 $router->get('roles',             \App\Controllers\RoleController::class, 'index');
 $router->get('role_edit',         \App\Controllers\RoleController::class, 'edit');
 $router->get('role_update_post',  \App\Controllers\RoleController::class, 'updatePost');
