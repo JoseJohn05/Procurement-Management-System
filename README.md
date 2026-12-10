@@ -30,10 +30,10 @@ Implemented: database schema and seed data; authentication and RBAC; role dashbo
 
 | Role | Email | Password |
 |---|---|---|
-| Administrator | admin@built-environs.mw | Admin@123 |
+| Administrator | admin@built-environs.mw | (local password was changed) |
 | Procurement Officer | officer@built-environs.mw | Officer@123 |
 | Procurement Manager | manager@built-environs.mw | Manager@123 |
-| Budget Officer / Finance | finance@built-environs.mw | Finance@123 |
+| Budget Officer / Finance | chimphanga@built-environs.mw | Finance@123 |
 | Requester | staff@built-environs.mw | Staff@123 |
 | Supplier | supplier@chikondi.mw | Supplier@123 |
 | Project Manager | pm@built-environs.mw | Project@123 |
