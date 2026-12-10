@@ -1,5 +1,16 @@
 <?php
 declare(strict_types=1);
+require dirname(__DIR__) . '/src/autoload.php';
+use App\Core\App;
+
+App::boot(require dirname(__DIR__) . '/config/config.php');
+$db = App::db();
+$adminEmail = 'temp-user-admin@example.mw';
+$db->prepare('DELETE FROM users WHERE email = :e')->execute([':e' => $adminEmail]);
+$adminStmt = $db->prepare('INSERT INTO users (name, email, password_hash, role_id, active) VALUES (?, ?, ?, 1, 1)');
+$adminStmt->execute(['Temp User Admin', $adminEmail, password_hash('TempUserAdmin@123', PASSWORD_DEFAULT)]);
+$adminId = (int)$db->lastInsertId();
+
 $base = 'http://localhost/Procurement%20Management%20System/';
 $cookie = sys_get_temp_dir() . '/ruth_user_cookie.txt';
 @unlink($cookie);
@@ -13,7 +24,7 @@ function login(string $email,string $pass,string $cookie): int {
     return $s;
 }
 
-echo 'Admin login: '.login('admin@built-environs.mw','Admin@123',$cookie)."\n";
+echo 'Admin login: '.login($adminEmail,'TempUserAdmin@123',$cookie)."\n";
 echo 'Audit page: '.(str_contains(get($base.'index.php?route=audit',$cookie),'Audit log')?'ok':'missing')."\n";
 
 $email = 'testuser'.random_int(100,999).'@example.mw';
@@ -51,10 +62,14 @@ echo "Update user: {$s}" . ($s>=400 ? ' '.strip_tags(substr($b,0,120)) : '') . "
 echo "Reset password: {$s}\n";
 
 echo "Login with reset password: ".login($email,'NewPass@123',$cookie)."\n";
-$h = get($base.'index.php?route=password_change',$cookie);
+$h = get($base.'index.php?route=profile',$cookie);
 [$s,$r,$b] = post($base.'index.php?route=password_change_post',$cookie,[
     'csrf_token'=>token($h),'current_password'=>'NewPass@123','new_password'=>'Final@12345','confirm_password'=>'Final@12345',
 ]);
 echo "Change password: {$s}" . ($s>=400 ? ' '.strip_tags(substr($b,0,120)) : '') . "\n";
 echo "Login with new password: ".login($email,'Final@12345',$cookie)."\n";
 echo "Test email: {$email}\n";
+
+$db->prepare('DELETE FROM audit_logs WHERE user_id IN (?, ?)')->execute([$id, $adminId]);
+$db->prepare('DELETE FROM users WHERE id IN (?, ?)')->execute([$id, $adminId]);
+echo "Cleaned up test users {$id}, {$adminId}\n";

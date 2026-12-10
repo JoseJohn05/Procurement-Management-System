@@ -24,8 +24,8 @@ curl_setopt_array($ch, [
     CURLOPT_COOKIEFILE     => $cookie,
     CURLOPT_POSTFIELDS     => http_build_query([
         'csrf_token' => $token,
-        'email'      => 'admin@built-environs.mw',
-        'password'   => 'Admin@123',
+        'email'      => 'officer@built-environs.mw',
+        'password'   => 'Officer@123',
     ]),
 ]);
 curl_exec($ch);

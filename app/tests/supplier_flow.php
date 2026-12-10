@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require dirname(__DIR__) . '/src/autoload.php';
+\App\Core\App::boot(require dirname(__DIR__) . '/config/config.php');
 
 $base = 'http://localhost/Procurement%20Management%20System/';
 $cookie = sys_get_temp_dir() . '/ruth_supplier_cookie.txt';
@@ -27,11 +29,15 @@ $post = [
     'csrf_token'      => $token,
     'company_name'    => 'Test Supplier ' . random_int(10, 99),
     'registration_no' => 'TEST-' . random_int(100, 999),
+    'tax_id'          => 'TIN-' . random_int(1000, 9999),
+    'categories[]'    => [1, 2],
     'email'           => $email,
     'phone'           => '+265 888 000 999',
     'address'         => 'Blantyre',
     'password'        => 'Test@12345',
-    'documents'       => new CURLFile($pdf, 'application/pdf', 'certificate.pdf'),
+    'documents'       => new CURLFile($pdf, 'application/pdf', 'registration.pdf'),
+    'certificates'    => new CURLFile($pdf, 'application/pdf', 'certificate.pdf'),
+    'tax_documents'   => new CURLFile($pdf, 'application/pdf', 'tax.pdf'),
 ];
 $ch = curl_init($base . 'index.php?route=supplier_register_post');
 curl_setopt_array($ch, [
@@ -65,8 +71,8 @@ curl_setopt_array($ch, [
     CURLOPT_COOKIEJAR => $cookie, CURLOPT_COOKIEFILE => $cookie,
     CURLOPT_POSTFIELDS => http_build_query([
         'csrf_token' => $token,
-        'email' => 'admin@built-environs.mw',
-        'password' => 'Admin@123',
+        'email' => 'officer@built-environs.mw',
+        'password' => 'Officer@123',
     ]),
 ]);
 curl_exec($ch);
@@ -96,3 +102,20 @@ if (isset($m[1])) {
     curl_close($ch);
 }
 echo 'Test email: ' . $email . PHP_EOL;
+
+$appDb = \App\Core\App::db();
+$checkRow = $appDb->prepare('SELECT tax_id, product_categories FROM suppliers WHERE email = :e LIMIT 1');
+$checkRow->execute([':e' => $email]);
+$checkData = $checkRow->fetch();
+echo 'Stored tax/categories: ' . ($checkData['tax_id'] ?? '-') . ' / ' . ($checkData['product_categories'] ?? '-') . PHP_EOL;
+$supplierRow = $appDb->prepare('SELECT id FROM suppliers WHERE email = :e LIMIT 1');
+$supplierRow->execute([':e' => $email]);
+$sid = (int)$supplierRow->fetchColumn();
+if ($sid) {
+    $appDb->prepare('DELETE FROM audit_logs WHERE entity = ? AND entity_id = ?')->execute(['supplier', $sid]);
+    $appDb->prepare('DELETE FROM notifications WHERE link LIKE ?')->execute(['%supplier_view&id=' . $sid]);
+    $appDb->prepare('DELETE FROM users WHERE supplier_id = ?')->execute([$sid]);
+    $appDb->prepare('DELETE FROM supplier_documents WHERE supplier_id = ?')->execute([$sid]);
+    $appDb->prepare('DELETE FROM suppliers WHERE id = ?')->execute([$sid]);
+    echo "Cleaned test supplier {$sid}\n";
+}

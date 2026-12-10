@@ -8,7 +8,7 @@ function get(string $u, string $c): string { $ch=curl_init($u); curl_setopt_arra
 function post(string $u,string $c,array $f): array { $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c,CURLOPT_POSTFIELDS=>http_build_query($f)]); $b=(string)curl_exec($ch); $s=curl_getinfo($ch,CURLINFO_HTTP_CODE); $r=(string)curl_getinfo($ch,CURLINFO_REDIRECT_URL); curl_close($ch); return [$s,$r,$b]; }
 
 $h = get($base.'index.php?route=login',$cookie);
-[$s] = post($base.'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>'finance@built-environs.mw','password'=>'Finance@123']);
+[$s] = post($base.'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>'chimphanga@built-environs.mw','password'=>'Finance@123']);
 echo "Login finance: {$s}\n";
 
 $h = get($base.'index.php?route=budgets',$cookie);

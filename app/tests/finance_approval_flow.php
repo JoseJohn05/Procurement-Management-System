@@ -29,7 +29,7 @@ preg_match('/id=(\d+)/',$r,$m); $id=(int)($m[1]??0);
 echo "Request id: {$id}\n";
 
 // Three approval steps
-foreach ([['officer@built-environs.mw','Officer@123','Officer'],['manager@built-environs.mw','Manager@123','Manager'],['finance@built-environs.mw','Finance@123','Finance']] as [$email,$pass,$label]) {
+foreach ([['officer@built-environs.mw','Officer@123','Officer'],['manager@built-environs.mw','Manager@123','Manager'],['chimphanga@built-environs.mw','Finance@123','Finance']] as [$email,$pass,$label]) {
     login($email,$pass,$cookie);
     $h = get($base.'index.php?route=request_view&id='.$id,$cookie);
     echo "{$label} decision form: ".(str_contains($h,'Your decision')?'yes':'no')."\n";
@@ -39,7 +39,7 @@ foreach ([['officer@built-environs.mw','Officer@123','Officer'],['manager@built-
     echo "{$label} approval: {$s}" . ($s>=400 ? ' '.strip_tags(substr($b,0,120)) : '') . "\n";
 }
 
-login('admin@built-environs.mw','Admin@123',$cookie);
+login('officer@built-environs.mw','Officer@123',$cookie);
 $h = get($base.'index.php?route=request_view&id='.$id,$cookie);
 echo 'Final status approved: '.(str_contains($h,'>approved<')?'yes':'no')."\n";
 $dash = get($base.'index.php?route=dashboard',$cookie);

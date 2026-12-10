@@ -11,7 +11,7 @@ $cookie = sys_get_temp_dir() . '/ruth_role_updates_cookie.txt';
 @unlink($cookie);
 function token(string $h): string { preg_match('/name="csrf_token" value="([^"]+)"/', $h, $m); return $m[1] ?? ''; }
 function get(string $u, string $c): array { $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c]); $b=(string)curl_exec($ch); $s=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch); return [$s,$b]; }
-function post(string $u,string $c,array $f): array { $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c,CURLOPT_POSTFIELDS=>http_build_query($f)]); $b=(string)curl_exec($ch); $s=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch); return [$s,$b]; }
+function post(string $u,string $c,array $f): array { $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c,CURLOPT_POSTFIELDS=>http_build_query($f)]); $b=(string)curl_exec($ch); $s=curl_getinfo($ch,CURLINFO_HTTP_CODE); $r=(string)curl_getinfo($ch,CURLINFO_REDIRECT_URL); curl_close($ch); return [$s,$r,$b]; }
 function login(string $email,string $pass,string $cookie): int {
     get($GLOBALS['base'].'index.php?route=logout',$cookie);
     $h = get($GLOBALS['base'].'index.php?route=login',$cookie)[1];
@@ -23,12 +23,13 @@ function login(string $email,string $pass,string $cookie): int {
 echo 'Requester login: '.login('staff@built-environs.mw','Staff@123',$cookie)."\n";
 $h = get($base.'index.php?route=request_create',$cookie)[1];
 echo 'Project field present: '.(str_contains($h,'project_id')?'yes':'no')."\n";
-[$s,$r] = post($base.'index.php?route=request_store',$cookie,[
+[$s,$r,$createBody] = post($base.'index.php?route=request_store',$cookie,[
     'csrf_token'=>token($h),'title'=>'ROLE UPDATE TEST - materials','department_id'=>2,'budget_id'=>2,
     'project_id'=>1,'description'=>'Test','item_description'=>['Cement'],'item_quantity'=>[10],
     'item_uom'=>['bags'],'item_price'=>[10000],
 ]);
-echo "Create project request: {$s}\n";
+echo "Create project request: {$s} {$r}\n";
+if ($s !== 302) { echo strip_tags(substr((string)$createBody, 0, 400))."\n"; }
 preg_match('/id=(\d+)/',(string)$r,$m); $id=(int)($m[1]??0);
 echo "Request id: {$id}\n";
 
@@ -56,7 +57,8 @@ $h = get($base.'index.php?route=request_view&id='.$id,$cookie)[1];
 echo "Officer approve: {$s}\n";
 
 // Finance verifies budget
-echo 'Finance login: '.login('finance@built-environs.mw','Finance@123',$cookie)."\n";
+$financeEmail = $db->query('SELECT email FROM users WHERE role_id = 5 AND active = 1 ORDER BY id LIMIT 1')->fetchColumn();
+echo 'Finance login: '.login((string)$financeEmail,'Finance@123',$cookie)."\n";
 $h = get($base.'index.php?route=request_view&id='.$id,$cookie)[1];
 echo 'Budget verify button: '.(str_contains($h,'Verify budget availability')?'yes':'no')."\n";
 [$s] = post($base.'index.php?route=budget_verify_post',$cookie,['csrf_token'=>token($h),'id'=>$id]);

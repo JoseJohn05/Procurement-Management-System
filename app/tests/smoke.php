@@ -13,6 +13,6 @@ foreach (['roles','permissions','users','suppliers','budgets','evaluation_criter
 }
 
 echo PHP_EOL . 'Login test: ';
-var_dump(App::auth()->attempt('admin@built-environs.mw', 'Admin@123'));
+var_dump(App::auth()->attempt('officer@built-environs.mw', 'Officer@123'));
 echo 'Role: ' . App::auth()->role() . PHP_EOL;
 echo 'Permissions: ' . implode(', ', App::auth()->user()['permissions']) . PHP_EOL;
