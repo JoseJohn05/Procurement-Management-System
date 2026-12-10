@@ -30,7 +30,7 @@ final class Auth
         $stmt->execute([':email' => mb_strtolower(trim($email))]);
         $user = $stmt->fetch();
 
-        if (!$user || !password_verify($password, $user['password_hash'])) {
+        if (!$user || $user['password_hash'] === '' || !password_verify($password, $user['password_hash'])) {
             return false;
         }
 
@@ -50,6 +50,7 @@ final class Auth
             'role_name'   => $user['role_name'],
             'supplier_id' => !empty($user['supplier_id']) ? (int)$user['supplier_id'] : null,
             'picture'     => $user['profile_picture'] ?? null,
+            'must_change_password' => !empty($user['must_change_password']),
             'permissions' => $permStmt->fetchAll(PDO::FETCH_COLUMN),
         ];
         if (!headers_sent()) {

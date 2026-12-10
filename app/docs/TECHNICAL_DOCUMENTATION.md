@@ -55,6 +55,16 @@ Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The 
 
 No tier awards a contract automatically; a human confirms the award.
 
+## Hierarchy and account activation
+
+`designations` holds job titles; `users.designation_id`, `users.supervisor_id` and `users.project_id` place each person in the hierarchy. `OrgController` renders the reporting tree. Real staff accounts are seeded with an empty `password_hash` and must be activated: `UserController::setupLinkPost()` generates a 24-hour single-use token (hash stored in `users.password_setup_token_hash`), `accountSetup()` validates it and `accountSetupPost()` stores the self-chosen password and sets `activated_at`. Password resets use the same flow instead of a fixed temporary password. The lifetime is configured in `app/config/config.example.php` under `auth.activation_hours`.
+
+## Rule-based approvals
+
+`approval_rules` replaces the old fixed chain. Rules are matched by amount range and condition (`all`, `quantity`, `project`, `contract`, `safety`). `WorkflowService::start()` creates approval rows with `rule_id`, `is_advisory` and a 48-hour due date for blocking steps. Advisory rules create `noted` rows that do not block completion. Blocking steps can be waived by users with `requests.waive` (Director, Finance Director, Admin) via `RequestController::waivePost()`; the waiver stores `waived_by`, `waived_reason` and an audit entry. Safety requests are detected by `procurement_requests.category_id` matching the "Safety equipment" product category.
+
+Migration `app/database/migrations/003_hierarchy_activation_approval_rules.sql` applies these structures and loads the real staff.
+
 ## Role responsibility modules
 
 - **Supplier approval:** `SupplierController::verifyPost()` sets `status`, `verified_by` and `verified_at`. Only verified suppliers are invited when a tender is published, and `TenderController::bidPost()` checks the invitation.

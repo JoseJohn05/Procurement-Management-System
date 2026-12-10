@@ -1,5 +1,17 @@
 <?php
 declare(strict_types=1);
+require dirname(__DIR__) . '/src/autoload.php';
+use App\Core\App;
+
+App::boot(require dirname(__DIR__) . '/config/config.php');
+$db = App::db();
+
+$directorEmail = 'temp-finance-director@example.mw';
+$db->prepare('DELETE FROM users WHERE email = :e')->execute([':e' => $directorEmail]);
+$stmt = $db->prepare('INSERT INTO users (name, email, password_hash, role_id, active) VALUES (?, ?, ?, 8, 1)');
+$stmt->execute(['Temp Finance Director', $directorEmail, password_hash('FinanceDir@123', PASSWORD_DEFAULT)]);
+$directorId = (int)$db->lastInsertId();
+
 $base = 'http://localhost/Procurement%20Management%20System/';
 $cookie = sys_get_temp_dir() . '/ruth_finance_cookie.txt';
 @unlink($cookie);
@@ -12,41 +24,50 @@ function login(string $email,string $pass,string $cookie): int {
     [$s] = post($GLOBALS['base'].'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>$email,'password'=>$pass]);
     return $s;
 }
+function waiveNext(int $requestId, string $email, string $pass, string $cookie): int {
+    login($email,$pass,$cookie);
+    $h = get($GLOBALS['base'].'index.php?route=request_view&id='.$requestId,$cookie);
+    $db = \App\Core\App::db();
+    $q = $db->prepare("SELECT id FROM approvals WHERE request_id = ? AND status = 'pending' AND is_advisory = 0 ORDER BY step LIMIT 1");
+    $q->execute([$requestId]);
+    $approvalId = (int)$q->fetchColumn();
+    [$s] = post($GLOBALS['base'].'index.php?route=approval_waive_post',$cookie,[
+        'csrf_token'=>token($h),'approval_id'=>$approvalId,'reason'=>'Test waiver',
+    ]);
+    return $s;
+}
 
-// Requester creates a large request
 login('staff@built-environs.mw','Staff@123',$cookie);
 $h = get($base.'index.php?route=notifications',$cookie);
-echo 'Requester password link: '.(str_contains($h,'route=password_change')?'yes':'no')."\n";
-echo 'Requester password page: '.curl_status($base.'index.php?route=password_change',$cookie)."\n";
+echo 'Requester profile link: '.(str_contains($h,'route=profile')?'yes':'no')."\n";
 $h = get($base.'index.php?route=request_create',$cookie);
 [$s,$r] = post($base.'index.php?route=request_store',$cookie,[
     'csrf_token'=>token($h),'title'=>'Large equipment purchase','department_id'=>2,'budget_id'=>2,
-    'description'=>'Over 5 million test','item_description'=>['Excavator'],'item_quantity'=>[1],
-    'item_uom'=>['each'],'item_price'=>[6000000],
+    'category_id'=>1,'description'=>'Over 5 million test','item_description'=>['Excavator'],
+    'item_quantity'=>[1],'item_uom'=>['each'],'item_price'=>[6000000],
 ]);
 echo "Create large request: {$s}\n";
 preg_match('/id=(\d+)/',$r,$m); $id=(int)($m[1]??0);
 echo "Request id: {$id}\n";
 
-// Three approval steps
-foreach ([['officer@built-environs.mw','Officer@123','Officer'],['manager@built-environs.mw','Manager@123','Manager'],['chimphanga@built-environs.mw','Finance@123','Finance']] as [$email,$pass,$label]) {
-    login($email,$pass,$cookie);
-    $h = get($base.'index.php?route=request_view&id='.$id,$cookie);
-    echo "{$label} decision form: ".(str_contains($h,'Your decision')?'yes':'no')."\n";
-    [$s,,$b] = post($base.'index.php?route=request_decision_post',$cookie,[
-        'csrf_token'=>token($h),'id'=>$id,'decision'=>'approved','comment'=>'OK',
-    ]);
-    echo "{$label} approval: {$s}" . ($s>=400 ? ' '.strip_tags(substr($b,0,120)) : '') . "\n";
-}
+echo 'Waive QS: '.waiveNext($id,$directorEmail,'FinanceDir@123',$cookie)."\n";
+echo 'Officer login: '.login('officer@built-environs.mw','Officer@123',$cookie)."\n";
+$h = get($base.'index.php?route=request_view&id='.$id,$cookie);
+[$s] = post($base.'index.php?route=request_decision_post',$cookie,['csrf_token'=>token($h),'id'=>$id,'decision'=>'approved','comment'=>'OK']);
+echo "Officer approval: {$s}\n";
+echo 'Accountant login: '.login('chimphanga@built-environs.mw','Finance@123',$cookie)."\n";
+$h = get($base.'index.php?route=request_view&id='.$id,$cookie);
+[$s] = post($base.'index.php?route=request_decision_post',$cookie,['csrf_token'=>token($h),'id'=>$id,'decision'=>'approved','comment'=>'Budget OK']);
+echo "Accountant approval: {$s}\n";
+echo 'Waive Finance Director: '.waiveNext($id,$directorEmail,'FinanceDir@123',$cookie)."\n";
 
 login('officer@built-environs.mw','Officer@123',$cookie);
 $h = get($base.'index.php?route=request_view&id='.$id,$cookie);
 echo 'Final status approved: '.(str_contains($h,'>approved<')?'yes':'no')."\n";
-$dash = get($base.'index.php?route=dashboard',$cookie);
-echo 'Budgets nav link: '.(str_contains($dash,'route=budgets')?'yes':'no')."\n";
-$h = get($base.'index.php?route=notifications',$cookie);
-echo 'Admin password link: '.(str_contains($h,'route=password_change')?'yes':'no')."\n";
 
-function curl_status(string $u,string $c): int {
-    $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c]); curl_exec($ch); $s=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch); return $s;
-}
+$db->prepare('DELETE FROM notifications WHERE link LIKE ?')->execute(['%id='.$id]);
+$db->prepare('DELETE FROM audit_logs WHERE entity = ? AND entity_id = ?')->execute(['procurement_request',$id]);
+$db->prepare('DELETE FROM audit_logs WHERE user_id = ?')->execute([$directorId]);
+$db->prepare('DELETE FROM users WHERE id = ?')->execute([$directorId]);
+$db->prepare('DELETE FROM procurement_requests WHERE id = ?')->execute([$id]);
+echo "Cleaned request {$id}\n";

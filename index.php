@@ -30,6 +30,7 @@ $router->get('request_decision_post', \App\Controllers\RequestController::class,
 $router->get('request_escalate_post', \App\Controllers\RequestController::class, 'escalatePost');
 $router->get('budget_verify_post',   \App\Controllers\RequestController::class, 'budgetVerifyPost');
 $router->get('materials_verify_post',\App\Controllers\RequestController::class, 'materialsVerifyPost');
+$router->get('approval_waive_post', \App\Controllers\RequestController::class, 'waivePost');
 $router->get('tenders',            \App\Controllers\TenderController::class, 'index');
 $router->get('tender_create',      \App\Controllers\TenderController::class, 'create');
 $router->get('tender_store',       \App\Controllers\TenderController::class, 'store');
@@ -64,6 +65,10 @@ $router->get('user_reset_post',   \App\Controllers\UserController::class, 'reset
 $router->get('password_change',   \App\Controllers\UserController::class, 'changePassword');
 $router->get('password_change_post', \App\Controllers\UserController::class, 'changePasswordPost');
 $router->get('audit',             \App\Controllers\AuditController::class, 'index');
+$router->get('user_setup_link_post', \App\Controllers\UserController::class, 'setupLinkPost');
+$router->get('account_setup',     \App\Controllers\UserController::class, 'accountSetup');
+$router->get('account_setup_post',\App\Controllers\UserController::class, 'accountSetupPost');
+$router->get('organisation',       \App\Controllers\OrgController::class, 'index');
 $router->get('roles',             \App\Controllers\RoleController::class, 'index');
 $router->get('role_edit',         \App\Controllers\RoleController::class, 'edit');
 $router->get('role_update_post',  \App\Controllers\RoleController::class, 'updatePost');

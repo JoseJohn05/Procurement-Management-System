@@ -39,6 +39,7 @@ final class RequestController extends Controller
             'departments' => $db->query('SELECT * FROM departments ORDER BY name')->fetchAll(),
             'budgets'     => $db->query("SELECT b.*, d.name AS department_name FROM budgets b JOIN departments d ON d.id = b.department_id WHERE b.status = 'open' ORDER BY d.name")->fetchAll(),
             'projects'    => $db->query("SELECT * FROM projects WHERE status = 'active' ORDER BY name")->fetchAll(),
+            'categories'  => $db->query('SELECT * FROM product_categories WHERE active = 1 ORDER BY name')->fetchAll(),
             'error'       => '',
         ]);
     }
@@ -55,6 +56,8 @@ final class RequestController extends Controller
         $departmentId = (int)$this->input('department_id', 0);
         $budgetId     = (int)$this->input('budget_id', 0);
         $projectId    = (int)$this->input('project_id', 0) ?: null;
+        $categoryId   = (int)$this->input('category_id', 0) ?: null;
+        $contractRelated = $this->input('contract_related', '0') === '1' ? 1 : 0;
         $title        = trim((string)$this->input('title', ''));
         $description  = trim((string)$this->input('description', ''));
         $descriptions = $this->input('item_description', []);
@@ -105,6 +108,8 @@ final class RequestController extends Controller
             'status'        => 'submitted',
             'budget_id'     => $budgetId,
             'project_id'    => $projectId,
+            'category_id'   => $categoryId,
+            'contract_related' => $contractRelated,
             'total_amount'  => $total,
         ], $items);
 
@@ -132,6 +137,7 @@ final class RequestController extends Controller
             'canEscalate'     => App::auth()->hasPermission('requests.approve'),
             'canVerifyBudget' => App::auth()->hasPermission('budgets.manage') && empty($request['budget_verified_at']),
             'canVerifyMaterials' => App::auth()->hasRole('project_manager') && $request['project_id'] !== null && empty($request['materials_verified_at']),
+            'canWaive'        => App::auth()->hasPermission('requests.waive'),
             'csrf'            => $this->csrfToken(),
         ]);
     }
@@ -253,6 +259,41 @@ final class RequestController extends Controller
         $this->redirect('request_view&id=' . $id);
     }
 
+    public function waivePost(): void
+    {
+        $this->requirePermission('requests.waive');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $approvalId = (int)$this->input('approval_id', 0);
+        $reason = trim((string)$this->input('reason', ''));
+        if ($reason === '') {
+            http_response_code(400);
+            echo 'A reason is required to waive a blocking step.';
+            return;
+        }
+        $stmt = App::db()->prepare(
+            "SELECT * FROM approvals WHERE id = :id AND status IN ('pending','escalated') AND is_advisory = 0 LIMIT 1"
+        );
+        $stmt->execute([':id' => $approvalId]);
+        $approval = $stmt->fetch();
+        if (!$approval) {
+            $this->notFound('No pending blocking approval was found.');
+        }
+        App::db()->prepare(
+            "UPDATE approvals SET status = 'approved', waived_by = :w, waived_reason = :r, acted_at = NOW(), comment = :c WHERE id = :id"
+        )->execute([
+            ':w' => App::auth()->id(), ':r' => $reason,
+            ':c' => 'Waived: ' . $reason, ':id' => $approvalId,
+        ]);
+        AuditService::log('waive_approval', 'procurement_request', (int)$approval['request_id'], [
+            'approval_id' => $approvalId, 'reason' => $reason,
+        ]);
+        $this->redirect('request_view&id=' . (int)$approval['request_id']);
+    }
+
     private function pendingApprovalFor(int $requestId): ?array
     {
         $stmt = App::db()->prepare(
@@ -274,6 +315,7 @@ final class RequestController extends Controller
             'departments' => $db->query('SELECT * FROM departments ORDER BY name')->fetchAll(),
             'budgets'     => $db->query("SELECT b.*, d.name AS department_name FROM budgets b JOIN departments d ON d.id = b.department_id WHERE b.status = 'open' ORDER BY d.name")->fetchAll(),
             'projects'    => $db->query("SELECT * FROM projects WHERE status = 'active' ORDER BY name")->fetchAll(),
+            'categories'  => $db->query('SELECT * FROM product_categories WHERE active = 1 ORDER BY name')->fetchAll(),
             'error'       => $message,
         ]);
     }

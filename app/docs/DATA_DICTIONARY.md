@@ -9,9 +9,11 @@
 |---|---|
 | `roles`, `permissions`, `role_permission` | Role-based access control. Permissions are assigned to roles; users inherit them at login. |
 | `departments` | Organisational departments used on requests, budgets and tenders. |
-| `users` | Accounts for all roles; `role_id`, optional `department_id` / `supplier_id`, password hash, active flag and optional `profile_picture` path. |
+| `users` | Accounts with role, designation, supervisor, project, password hash, one-time activation token fields, active flag and optional profile picture. |
 | `suppliers`, `supplier_documents`, `product_categories` | Supplier profiles, tax ID, selected product categories, verification status and uploaded company/certificate/tax documents. |
 | `projects` | Construction projects and their assigned project manager. |
+| `designations` | Real job titles used to place staff in the company hierarchy. |
+| `approval_rules` | Amount thresholds, conditions, blocking/advisory flags and override roles for approval routing. |
 | `budgets`, `budget_commitments` | Annual departmental budgets and the amounts reserved by approved requests. |
 | `procurement_requests`, `request_items`, `request_attachments` | Requisitions, their line items and optional files. |
 | `approvals`, `escalations` | Sequential approval steps, SLA due dates, decisions and escalation history. |
@@ -61,6 +63,9 @@ GET pages only read data. Login/logout change the session, not the database. Eve
 | `invoice_submit_post` | Supplier submits invoice | `invoices` INSERT, `notifications` INSERT to finance, `audit_logs` INSERT, file stored on disk |
 | `invoice_verify_post` | Finance verifies/rejects invoice | `invoices` UPDATE status/verifier/verified_at/note, `notifications` INSERT to supplier, `audit_logs` INSERT |
 | `project_store` | Create project | `projects` INSERT, `audit_logs` INSERT |
+| `user_setup_link_post` | Issue activation/reset link | `users` UPDATE token hash + expiry, `audit_logs` INSERT |
+| `account_setup_post` | Staff choose own password | `users` UPDATE `password_hash`, `activated_at`, clear token, `audit_logs` INSERT |
+| `approval_waive_post` | Waive a blocking step | `approvals` UPDATE status/comment/waiver fields, `audit_logs` INSERT |
 | `report_download` | CSV export | None - read-only GET |
 
 ## 3. Non-form writers

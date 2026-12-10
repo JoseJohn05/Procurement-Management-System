@@ -14,6 +14,12 @@ Open `http://localhost/Procurement%20Management%20System/index.php?route=login`,
 | Procurement Manager | Approve step 2, escalate overdue approvals, evaluate and award |
 | Budget Officer / Finance | Allocate and maintain budgets, verify request budgets, track expenditure, verify invoices, view financial reports and budget alerts, and approve step 3 of requests of MWK 5,000,000 or more |
 | Project Manager | Initiate project procurement requirements, verify material requirements, and approve project-related purchase requests |
+| Managing Director | Final approval above MWK 10,000,000; can waive blocking steps with a reason |
+| Finance Director | Budget approval from MWK 5,000,000; can waive blocking steps with a reason |
+| Contracts Manager | Blocking review of contract-related purchases from MWK 1,000,000 and all tender awards; advisory note on smaller contracts |
+| Quantity Surveyor | Mandatory quantity and specification verification on every quantified request |
+| Stores & Logistics | Confirm goods received and update delivery records |
+| Health & Safety Officer | Blocking review of requests in the "Safety equipment" category |
 | Supplier | Register, upload documents, view invitations, submit bids, track orders/deliveries |
 
 ## Supplier registration
@@ -65,6 +71,26 @@ Open **Purchase orders** to see orders. Open one to see items and delivery recor
 
 - **Reports** shows expenditure by department, budget utilisation, tender counts, supplier rankings, monthly statistics, and five downloadable CSV reports.
 - The **Notifications** button in the header shows unread items; click **Open** to go to the related record.
+
+## Account activation
+
+Real staff accounts are created without a password. An administrator opens **Users**, selects **Setup link** for a person, and privately sends the one-time link (valid 24 hours). The staff member opens it and chooses their own password. Admins can use the same action to issue a password reset link. During an emergency, a Director or the Finance Director can **waive** a blocking approval step from the request page by entering a mandatory reason; the waiver is recorded and shown as "Waived" in the timeline.
+
+## Organisation chart
+
+**Organisation** in the menu shows the real reporting structure — from Managing Director Benjamin Katola through Finance Director Angela Katola, Contracts Manager Robert Mtambo, Projects Manager Christian Mandalasi, procurement, quantity surveyors, site staff, foremen and the finance team.
+
+## Approval thresholds
+
+| Amount (MWK) | Required approvals |
+|---|---|
+| ≤ 250,000 | Quantity Surveyor, then Project Manager for project requests |
+| 250,001 – 1,000,000 | + Procurement Officer |
+| 1,000,001 – 5,000,000 | + Accountant budget verification; + Contracts Manager if contract-related |
+| 5,000,001 – 10,000,000 | + Finance Director |
+| > 10,000,000 | + Managing Director |
+
+Safety-equipment requests always also require the Health & Safety Officer.
 
 ## My profile
 

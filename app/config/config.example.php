@@ -17,6 +17,9 @@ return [
         'pass'    => '',
         'charset' => 'utf8mb4',
     ],
+    'auth' => [
+        'activation_hours' => 24, // one-time setup token lifetime
+    ],
     // SMTP email delivery. Keep enabled=false until a mail server is configured.
     // For local development, Mailpit listens on 127.0.0.1:1025 with no login.
     'mail' => [

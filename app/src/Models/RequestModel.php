@@ -45,9 +45,10 @@ final class RequestModel extends Model
     public function approvals(int $requestId): array
     {
         $stmt = $this->db->prepare(
-            'SELECT a.*, u.name AS approver_name, r.name AS role_name
+            'SELECT a.*, u.name AS approver_name, r.name AS role_name, ar.slug AS rule_slug
              FROM approvals a JOIN users u ON u.id = a.approver_id JOIN roles r ON r.id = u.role_id
-             WHERE a.request_id = :r ORDER BY a.step'
+             LEFT JOIN approval_rules ar ON ar.id = a.rule_id
+             WHERE a.request_id = :r ORDER BY a.step, a.id'
         );
         $stmt->execute([':r' => $requestId]);
         return $stmt->fetchAll();
@@ -57,12 +58,13 @@ final class RequestModel extends Model
     {
         $stmt = $this->db->prepare(
             'SELECT pr.*, d.name AS department_name, u.name AS requester_name, b.financial_year,
-                    p.code AS project_code, p.name AS project_name
+                    p.code AS project_code, p.name AS project_name, pc.name AS category_name
              FROM procurement_requests pr
              JOIN departments d ON d.id = pr.department_id
              JOIN users u ON u.id = pr.requester_id
              LEFT JOIN budgets b ON b.id = pr.budget_id
              LEFT JOIN projects p ON p.id = pr.project_id
+             LEFT JOIN product_categories pc ON pc.id = pr.category_id
              WHERE pr.id = :id LIMIT 1'
         );
         $stmt->execute([':id' => $requestId]);

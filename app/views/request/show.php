@@ -21,6 +21,8 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
         <dl class="row mb-0">
           <dt class="col-sm-4">Budget</dt><dd class="col-sm-8"><?= htmlspecialchars($request['financial_year'] ?: '-') ?></dd>
           <dt class="col-sm-4">Project</dt><dd class="col-sm-8"><?= htmlspecialchars($request['project_code'] ? ($request['project_code'] . ' - ' . $request['project_name']) : 'Not project-related') ?></dd>
+          <dt class="col-sm-4">Category</dt><dd class="col-sm-8"><?= htmlspecialchars($request['category_name'] ?: 'Not specified') ?></dd>
+          <dt class="col-sm-4">Contract / service</dt><dd class="col-sm-8"><?= $request['contract_related'] ? 'Yes' : 'No' ?></dd>
           <dt class="col-sm-4">Total amount</dt><dd class="col-sm-8 fw-semibold">MWK <?= number_format((float)$request['total_amount'], 2) ?></dd>
           <dt class="col-sm-4">Budget verified</dt>
           <dd class="col-sm-8">
@@ -71,8 +73,18 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
             <li class="list-group-item d-flex justify-content-between px-0">
               <span>
                 Step <?= (int)$a['step'] ?>: <?= htmlspecialchars($a['approver_name']) ?>
-                <small class="text-muted d-block"><?= htmlspecialchars($a['role_name']) ?> &middot; due <?= htmlspecialchars($a['due_at'] ?? '-') ?></small>
-                <?php if ($a['comment']): ?><em class="small"><?= htmlspecialchars($a['comment']) ?></em><?php endif; ?>
+                <small class="text-muted d-block"><?= htmlspecialchars($a['role_name']) ?><?= $a['rule_slug'] ? ' &middot; ' . htmlspecialchars($a['rule_slug']) : '' ?> &middot; due <?= htmlspecialchars($a['due_at'] ?? '-') ?></small>
+                <?php if (!empty($a['is_advisory'])): ?><span class="badge bg-info text-dark">Advisory</span><?php endif; ?>
+                <?php if ($a['waived_at'] ?? $a['waived_by'] ?? false): ?><span class="badge bg-dark">Waived</span><?php endif; ?>
+                <?php if ($a['comment']): ?><em class="small d-block"><?= htmlspecialchars($a['comment']) ?></em><?php endif; ?>
+                <?php if ($canWaive && $a['status'] === 'pending' && empty($a['is_advisory'])): ?>
+                  <form class="mt-1 d-flex gap-1" method="post" action="<?= $base ?>index.php?route=approval_waive_post">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+                    <input type="hidden" name="approval_id" value="<?= (int)$a['id'] ?>">
+                    <input class="form-control form-control-sm" name="reason" placeholder="Reason to waive" required>
+                    <button class="btn btn-sm btn-outline-dark" type="submit">Waive</button>
+                  </form>
+                <?php endif; ?>
               </span>
               <span class="badge bg-<?= $a['status'] === 'approved' ? 'success' : ($a['status'] === 'rejected' ? 'danger' : ($a['status'] === 'escalated' ? 'dark' : 'warning text-dark')) ?>"><?= htmlspecialchars($a['status']) ?></span>
             </li>

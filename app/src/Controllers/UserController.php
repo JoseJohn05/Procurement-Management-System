@@ -13,10 +13,11 @@ final class UserController extends Controller
     {
         $this->requirePermission('users.manage');
         $users = App::db()->query(
-            'SELECT u.*, r.name AS role_name, d.name AS department_name, s.company_name
+            'SELECT u.*, r.name AS role_name, d.name AS department_name, s.company_name, des.name AS designation_name
              FROM users u JOIN roles r ON r.id = u.role_id
              LEFT JOIN departments d ON d.id = u.department_id
              LEFT JOIN suppliers s ON s.id = u.supplier_id
+             LEFT JOIN designations des ON des.id = u.designation_id
              ORDER BY u.id'
         )->fetchAll();
         $this->view('user/index', ['users' => $users, 'csrf' => $this->csrfToken()]);
@@ -122,17 +123,21 @@ final class UserController extends Controller
         }
 
         $id = (int)$this->input('id', 0);
-        $password = (string)$this->input('new_password', '');
-        if (strlen($password) < 8) {
-            http_response_code(400);
-            echo 'Password must be at least 8 characters.';
-            return;
+        $user = $this->findUser($id);
+        if (!$user) {
+            $this->notFound('User not found.');
         }
 
-        App::db()->prepare('UPDATE users SET password_hash = :p WHERE id = :id')
-            ->execute([':p' => password_hash($password, PASSWORD_DEFAULT), ':id' => $id]);
-        AuditService::log('reset_password', 'user', $id);
-        $this->redirect('users');
+        $token = bin2hex(random_bytes(32));
+        $hours = max(1, (int)(App::config()['auth']['activation_hours'] ?? 24));
+        App::db()->prepare(
+            'UPDATE users SET password_setup_token_hash = :h, token_expires_at = DATE_ADD(NOW(), INTERVAL :n HOUR),
+                               activated_at = NULL, must_change_password = 0 WHERE id = :id'
+        )->execute([':h' => hash('sha256', $token), ':n' => $hours, ':id' => $id]);
+        AuditService::log('reset_password_link', 'user', $id);
+
+        $link = App::url('account_setup') . '&token=' . urlencode($token);
+        $this->view('user/setup_link', ['target' => $user, 'link' => $link, 'hours' => $hours]);
     }
 
     public function changePassword(): void
@@ -274,6 +279,98 @@ final class UserController extends Controller
             ->execute([':p' => password_hash($new, PASSWORD_DEFAULT), ':id' => App::auth()->id()]);
         AuditService::log('change_password', 'user', App::auth()->id());
         $this->showProfile('', 'Your password has been changed.', 'password');
+    }
+
+    public function setupLinkPost(): void
+    {
+        $this->requirePermission('users.manage');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $id = (int)$this->input('id', 0);
+        $user = $this->findUser($id);
+        if (!$user) {
+            $this->notFound('User not found.');
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $hours = max(1, (int)(App::config()['auth']['activation_hours'] ?? 24));
+        App::db()->prepare(
+            'UPDATE users SET password_setup_token_hash = :h, token_expires_at = DATE_ADD(NOW(), INTERVAL :n HOUR),
+                               activated_at = NULL, must_change_password = 0 WHERE id = :id'
+        )->execute([
+            ':h' => hash('sha256', $token), ':n' => $hours, ':id' => $id,
+        ]);
+        AuditService::log('issue_activation_link', 'user', $id);
+
+        $link = App::url('account_setup') . '&token=' . urlencode($token);
+        $this->view('user/setup_link', ['target' => $user, 'link' => $link, 'hours' => $hours]);
+    }
+
+    public function accountSetup(): void
+    {
+        $token = (string)$this->input('token', '');
+        $user = $this->userByToken($token);
+        if (!$user) {
+            $this->deny('This activation link is invalid or has expired. Ask an administrator for a new one.');
+        }
+        $this->view('auth/setup_password', [
+            'token' => $token,
+            'user'  => $user,
+            'error' => '',
+            'csrf'  => $this->csrfToken(),
+        ], 'auth');
+    }
+
+    public function accountSetupPost(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $token = (string)$this->input('token', '');
+        $user = $this->userByToken($token);
+        if (!$user) {
+            $this->deny('This activation link is invalid or has expired.');
+        }
+
+        $password = (string)$this->input('password', '');
+        $confirm = (string)$this->input('confirm_password', '');
+        if (strlen($password) < 12 || $password !== $confirm) {
+            $this->view('auth/setup_password', [
+                'token' => $token, 'user' => $user,
+                'error' => 'Password must be at least 12 characters and both entries must match.',
+                'csrf'  => $this->csrfToken(),
+            ], 'auth');
+            return;
+        }
+
+        App::db()->prepare(
+            'UPDATE users SET password_hash = :p, password_setup_token_hash = NULL, token_expires_at = NULL,
+                               activated_at = NOW(), must_change_password = 0 WHERE id = :id'
+        )->execute([':p' => password_hash($password, PASSWORD_DEFAULT), ':id' => (int)$user['id']]);
+        AuditService::log('activate_account', 'user', (int)$user['id']);
+        $this->redirect('login&activated=1');
+    }
+
+    private function userByToken(string $token): ?array
+    {
+        if ($token === '') {
+            return null;
+        }
+        $hash = hash('sha256', $token);
+        $stmt = App::db()->prepare(
+            'SELECT * FROM users WHERE password_setup_token_hash = :h AND token_expires_at >= NOW() LIMIT 1'
+        );
+        $stmt->execute([':h' => $hash]);
+        $row = $stmt->fetch();
+        if (!$row || !hash_equals((string)$row['password_setup_token_hash'], $hash)) {
+            return null;
+        }
+        return $row;
     }
 
     private function insertUser(array $data): int

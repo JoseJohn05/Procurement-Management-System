@@ -4,7 +4,7 @@ Web-based procurement system with AI-assisted supplier evaluation (Final Year Pr
 
 ## Current state
 
-Implemented: database schema and seed data; authentication and RBAC; role dashboards; supplier registration with tax information, product categories, certificates and officer approval; procurement requests with project tagging, project-manager material verification, finance budget verification, sequential multi-step approval, escalation and real-time budget commitment; tenders with sealed bids; AI supplier evaluation; purchase orders, delivery tracking and supplier invoice verification; projects, budget alerts and financial reporting; reports, notifications, profiles, account management and audit logging.
+Implemented: database schema and seed data; authentication and RBAC with one-time account activation (staff choose their own passwords); real company hierarchy with designations, supervisors and an organisation chart; rule-based approvals with amount thresholds, blocking/advisory reviews and audited emergency waivers; supplier registration with tax information, product categories, certificates and officer approval; procurement requests with project tagging, mandatory quantity verification, project-manager material verification, finance budget verification and real-time budget commitment; tenders, sealed bids, AI evaluation, purchase orders, delivery tracking, supplier invoices, budget alerts, financial reporting, profiles, notifications and audit logging.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ Implemented: database schema and seed data; authentication and RBAC; role dashbo
    C:\xampp\mysql\bin\mysql.exe -uroot ruth_procurement -e "source C:/xampp/htdocs/Procurement Management System/app/database/seed.sql"
    ```
 
-   For an existing installation, apply `app/database/migrations/001_add_profile_picture.sql` and `app/database/migrations/002_roles_projects_invoices.sql` instead of re-importing the seed data.
+   For an existing installation, apply migrations `001_add_profile_picture.sql`, `002_roles_projects_invoices.sql` and `003_hierarchy_activation_approval_rules.sql` instead of re-importing the seed data.
 3. (Optional) copy `app/config/config.example.php` to `app/config/config.local.php` to change DB credentials, app URL, or Gemini settings. `config.local.php` is git-ignored.
 4. Open: http://localhost/Procurement%20Management%20System/index.php?route=login
 
@@ -39,6 +39,8 @@ Implemented: database schema and seed data; authentication and RBAC; role dashbo
 | Project Manager | pm@built-environs.mw | Project@123 |
 
 Do not use these passwords in production.
+
+The real staff accounts (Benjamin Katola, Angela Katola, Robert Mtambo, Christian Mandalasi, Crispin Changwera, the quantity surveyors, site staff, foremen and finance team) are loaded from the company hierarchy but are **not activated**. An administrator opens **Users**, chooses **Setup link**, and privately sends the one-time link (valid 24 hours) to the staff member, who chooses their own password. No shared demo password is used for real accounts.
 
 ## Structure
 

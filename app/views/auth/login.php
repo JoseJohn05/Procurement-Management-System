@@ -9,6 +9,9 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
           <h1 class="h4 mb-1">Procurement Management System</h1>
           <p class="text-muted small mb-4">Built Environs Ltd</p>
 
+          <?php if ($activated): ?>
+            <div class="alert alert-success py-2">Your password is set. You can now sign in.</div>
+          <?php endif; ?>
           <?php if ($error !== ''): ?>
             <div class="alert alert-danger py-2"><?= htmlspecialchars($error) ?></div>
           <?php endif; ?>

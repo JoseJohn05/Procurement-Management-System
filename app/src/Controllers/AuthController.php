@@ -14,8 +14,9 @@ final class AuthController extends Controller
             $this->redirect('dashboard');
         }
         $this->view('auth/login', [
-            'error' => '',
-            'csrf'  => $this->csrfToken(),
+            'error'     => '',
+            'csrf'      => $this->csrfToken(),
+            'activated' => isset($_GET['activated']),
         ], 'auth');
     }
 
@@ -31,12 +32,16 @@ final class AuthController extends Controller
         $password = (string)$this->input('password', '');
 
         if (App::auth()->attempt($email, $password)) {
+            if (App::auth()->user()['must_change_password'] ?? false) {
+                $this->redirect('profile&password_required=1');
+            }
             $this->redirect('dashboard');
         }
 
         $this->view('auth/login', [
-            'error' => 'Invalid email or password.',
-            'csrf'  => $this->csrfToken(),
+            'error'     => 'Invalid email or password.',
+            'csrf'      => $this->csrfToken(),
+            'activated' => false,
         ], 'auth');
     }
 

@@ -7,6 +7,7 @@ $picture = \App\Core\App::auth()->user()['picture'] ?? ($profile['profile_pictur
   <div><h1 class="h3 mb-1">My profile</h1><p class="text-muted mb-0">Manage your account details and password</p></div>
 </div>
 
+<?php if (isset($_GET['password_required'])): ?><div class="alert alert-warning py-2">Please choose a new password before continuing.</div><?php endif; ?>
 <?php if ($saved): ?><div class="alert alert-success py-2">Your profile was updated.</div><?php endif; ?>
 <?php if ($message !== ''): ?><div class="alert alert-success py-2"><?= htmlspecialchars($message) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="alert alert-danger py-2"><?= htmlspecialchars($error) ?></div><?php endif; ?>

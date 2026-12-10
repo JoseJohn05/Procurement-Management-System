@@ -65,6 +65,13 @@ CREATE TABLE users (
   email VARCHAR(190) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   role_id INT UNSIGNED NOT NULL,
+  designation_id INT UNSIGNED NULL,
+  supervisor_id INT UNSIGNED NULL,
+  project_id INT UNSIGNED NULL,
+  password_setup_token_hash VARCHAR(255) NULL,
+  token_expires_at DATETIME NULL,
+  activated_at DATETIME NULL,
+  must_change_password TINYINT(1) NOT NULL DEFAULT 0,
   department_id INT UNSIGNED NULL,
   supplier_id INT UNSIGNED NULL,
   phone VARCHAR(40) NULL,
@@ -138,6 +145,8 @@ CREATE TABLE procurement_requests (
   status ENUM('draft','submitted','pending_approval','approved','rejected','cancelled','completed') NOT NULL DEFAULT 'draft',
   budget_id INT UNSIGNED NULL,
   project_id INT UNSIGNED NULL,
+  category_id INT UNSIGNED NULL,
+  contract_related TINYINT(1) NOT NULL DEFAULT 0,
   budget_verified_by INT UNSIGNED NULL,
   budget_verified_at DATETIME NULL,
   materials_verified_by INT UNSIGNED NULL,
@@ -172,10 +181,14 @@ CREATE TABLE request_attachments (
 
 CREATE TABLE approvals (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  rule_id INT UNSIGNED NULL,
+  is_advisory TINYINT(1) NOT NULL DEFAULT 0,
+  waived_by INT UNSIGNED NULL,
+  waived_reason TEXT NULL,
   request_id INT UNSIGNED NOT NULL,
   approver_id INT UNSIGNED NOT NULL,
   step INT UNSIGNED NOT NULL DEFAULT 1,
-  status ENUM('pending','approved','rejected','escalated') NOT NULL DEFAULT 'pending',
+  status ENUM('pending','approved','rejected','escalated','noted') NOT NULL DEFAULT 'pending',
   comment TEXT NULL,
   due_at DATETIME NULL,
   acted_at DATETIME NULL,
@@ -391,4 +404,25 @@ CREATE TABLE invoices (
   FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE CASCADE,
   FOREIGN KEY (supplier_id) REFERENCES suppliers(id),
   FOREIGN KEY (verified_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE designations (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL UNIQUE,
+  name VARCHAR(120) NOT NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE approval_rules (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL UNIQUE,
+  role_id INT UNSIGNED NOT NULL,
+  min_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+  max_amount DECIMAL(14,2) NULL,
+  rule_condition ENUM('all','quantity','project','contract','safety') NOT NULL DEFAULT 'all',
+  blocking TINYINT(1) NOT NULL DEFAULT 1,
+  override_role_id INT UNSIGNED NULL,
+  step_order INT UNSIGNED NOT NULL DEFAULT 0,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  FOREIGN KEY (role_id) REFERENCES roles(id)
 ) ENGINE=InnoDB;

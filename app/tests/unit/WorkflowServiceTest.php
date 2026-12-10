@@ -17,28 +17,28 @@ final class WorkflowServiceTest extends TestCase
         App::db()->rollBack();
     }
 
-    public function testSmallRequestGetsTwoApprovalSteps(): void
+    public function testSmallRequestGetsQuantityVerificationStep(): void
     {
         $id = $this->request('UNIT-1', 100000.0);
         WorkflowService::start($id, 100000.0);
 
         $stmt = App::db()->prepare('SELECT COUNT(*) FROM approvals WHERE request_id = ?');
         $stmt->execute([$id]);
-        self::assertSame(2, (int)$stmt->fetchColumn());
+        self::assertSame(1, (int)$stmt->fetchColumn());
 
         $status = App::db()->prepare('SELECT status FROM procurement_requests WHERE id = ?');
         $status->execute([$id]);
         self::assertSame('pending_approval', $status->fetchColumn());
     }
 
-    public function testLargeRequestAlsoNeedsFinanceApproval(): void
+    public function testLargeRequestAlsoNeedsFinanceDirectorApproval(): void
     {
         $id = $this->request('UNIT-2', 6000000.0);
         WorkflowService::start($id, 6000000.0);
 
         $stmt = App::db()->prepare('SELECT COUNT(*) FROM approvals WHERE request_id = ?');
         $stmt->execute([$id]);
-        self::assertSame(3, (int)$stmt->fetchColumn());
+        self::assertSame(4, (int)$stmt->fetchColumn());
     }
 
     private function request(string $reference, float $amount): int

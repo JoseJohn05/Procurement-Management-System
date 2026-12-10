@@ -34,5 +34,7 @@ echo 'Officer login: '.login('officer@built-environs.mw','Officer@123',$cookie).
 echo "Officer dashboard {$s}: budgets=".(str_contains($h,'route=budgets')?'yes':'no')
     .', reports='.(str_contains($h,'route=reports')?'yes':'no')
     .', soon='.(str_contains($h,'(soon)')?'yes':'no')."\n";
+$org = get($base.'index.php?route=organisation',$cookie)[1];
+echo 'Organisation chart: '.(str_contains($org,'Benjamin Katola') && str_contains($org,'Joab Chimphanga') ? 'yes' : 'no')."\n";
 [$s,$h] = get($base.'index.php?route=does_not_exist',$cookie);
 echo "Unknown route {$s}: styled404=".(str_contains($h,'Page not found')?'yes':'no')."\n";

@@ -36,6 +36,21 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
             <?php endforeach; ?>
           </select>
         </div>
+        <div class="col-md-6"><label class="form-label">Category *</label>
+          <select class="form-select" name="category_id" required>
+            <option value="">Select...</option>
+            <?php foreach ($categories as $c): ?>
+              <option value="<?= (int)$c['id'] ?>"><?= htmlspecialchars($c['name']) ?></option>
+            <?php endforeach; ?>
+          </select>
+          <small class="text-muted">Selecting "Safety equipment" adds a mandatory Health &amp; Safety review.</small>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="contract_related" value="1" id="contractRelated">
+            <label class="form-check-label small" for="contractRelated">This is a contract / service purchase</label>
+          </div>
+        </div>
         <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="2"></textarea></div>
       </div>
     </div>
