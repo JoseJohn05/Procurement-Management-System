@@ -78,7 +78,7 @@ Administrators have an **Admin console** in the menu (`?route=admin`). It combin
 
 ## Account activation
 
-There are no demo accounts. On a fresh installation, open **First-time administrator setup** from the sign-in page and let Benjamin Katola choose his own password. Afterwards, real staff accounts are created without a password. An administrator opens **Users**, selects **Setup link** for a person, and privately sends the one-time link (valid 24 hours). The staff member opens it and chooses their own password. Admins can use the same action to issue a password reset link. During an emergency, a Director or the Finance Director can **waive** a blocking approval step from the request page by entering a mandatory reason; the waiver is recorded and shown as "Waived" in the timeline.
+There are no demo accounts. On a fresh installation, open **First-time administrator setup** from the sign-in page and let Benjamin Katola choose his own password. Afterwards, real staff accounts are created without a password. An administrator opens **Users**, selects **Setup link** for a person, and the system emails the one-time link (valid 24 hours) to the user's registered address when SMTP is configured. The administrator can still copy the link as a fallback. The staff member opens it and chooses their own password, then receives an activation confirmation email. Admins can use the same action to issue a password reset link. During an emergency, a Director or the Finance Director can **waive** a blocking approval step from the request page by entering a mandatory reason; the waiver is recorded and shown as "Waived" in the timeline.
 
 ## Organisation chart
 

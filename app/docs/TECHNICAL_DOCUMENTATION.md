@@ -30,6 +30,25 @@ OOM principles: `User` is the parent of role-specific users (inheritance); `Supp
 3. Copy `app/config/config.example.php` to `app/config/config.local.php` and edit credentials / app URL / LLM settings if needed. `config.local.php` is git-ignored.
 4. Open `http://localhost/Procurement%20Management%20System/index.php?route=login`.
 
+## Email (SMTP)
+
+Copy `app/config/config.example.php` to `app/config/config.local.php` and set the `mail` block:
+
+```php
+'mail' => [
+    'enabled'    => true,
+    'host'       => 'smtp.example.com',
+    'port'       => 587,
+    'user'       => 'account@example.com',
+    'pass'       => 'app-password',
+    'encryption' => 'tls', // 'none' for local relays such as Mailpit on 127.0.0.1:1025
+    'from_email' => 'noreply@built-environs.mw',
+    'from_name'  => 'Built Environs Procurement System',
+],
+```
+
+`MailService` speaks SMTP directly (STARTTLS + LOGIN supported). With email disabled, activation/reset links are still shown once to the administrator. All attempts are logged in `app/storage/logs/mail.log`.
+
 ## Database
 
 Main tables: `users`, `roles`, `permissions`, `role_permission`, `departments`, `suppliers`, `supplier_documents`, `procurement_requests`, `request_items`, `approvals`, `escalations`, `budgets`, `budget_commitments`, `tenders`, `tender_documents`, `tender_invitations`, `bids`, `bid_items`, `evaluation_criteria`, `evaluations`, `evaluation_scores`, `purchase_orders`, `po_items`, `deliveries`, `notifications`, `audit_logs`.
@@ -57,7 +76,7 @@ No tier awards a contract automatically; a human confirms the award.
 
 ## Hierarchy and account activation
 
-`designations` holds job titles; `users.designation_id`, `users.supervisor_id` and `users.project_id` place each person in the hierarchy. `OrgController` renders the reporting tree. Real staff accounts are seeded with an empty `password_hash` and must be activated: `UserController::setupLinkPost()` generates a 24-hour single-use token (hash stored in `users.password_setup_token_hash`), `accountSetup()` validates it and `accountSetupPost()` stores the self-chosen password and sets `activated_at`. Password resets use the same flow instead of a fixed temporary password. The lifetime is configured in `app/config/config.example.php` under `auth.activation_hours`.
+`designations` holds job titles; `users.designation_id`, `users.supervisor_id` and `users.project_id` place each person in the hierarchy. `OrgController` renders the reporting tree. Real staff accounts are seeded with an empty `password_hash` and must be activated: `UserController::setupLinkPost()` generates a 24-hour single-use token (hash stored in `users.password_setup_token_hash`), `accountSetup()` validates it and `accountSetupPost()` stores the self-chosen password and sets `activated_at`. Password resets use the same flow instead of a fixed temporary password. The lifetime is configured in `app/config/config.example.php` under `auth.activation_hours`. When `mail.enabled` is set, `MailService::sendToAddress()` emails the one-time link to the registered address and `accountSetupPost()` emails an activation confirmation; the admin still sees the link as a fallback. Supplier approval/rejection also emails the supplier account.
 
 ## Rule-based approvals
 

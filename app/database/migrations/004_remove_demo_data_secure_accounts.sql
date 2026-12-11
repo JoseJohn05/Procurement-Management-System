@@ -42,3 +42,5 @@ UPDATE users
 SET active = 0, password_hash = '', password_setup_token_hash = NULL,
     token_expires_at = NULL, activated_at = NULL
 WHERE id >= 21;
+
+UPDATE users SET failed_logins = 0, locked_until = NULL;

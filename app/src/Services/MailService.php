@@ -31,6 +31,20 @@ final class MailService
         return (new self())->send((string)$user['email'], $subject, $greeting);
     }
 
+    /** Send to an address directly (used for inactive accounts and one-time links). */
+    public static function sendToAddress(string $to, string $subject, string $body, string $name = ''): bool
+    {
+        $cfg = App::config()['mail'];
+        if (empty($cfg['enabled'])) {
+            return false;
+        }
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+        $greeting = ($name !== '' ? "Hello {$name},\n\n" : '') . $body . "\n\nRegards,\n{$cfg['from_name']}";
+        return (new self())->send($to, $subject, $greeting);
+    }
+
     public function send(string $to, string $subject, string $body): bool
     {
         $cfg = App::config()['mail'];

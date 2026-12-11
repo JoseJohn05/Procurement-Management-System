@@ -8,8 +8,13 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
 
 <div class="card shadow-sm" style="max-width:760px">
   <div class="card-body">
-    <div class="alert alert-warning py-2">
-      This link works once and expires in <?= (int)$hours ?> hours. It is shown only now — copy it and send it securely.
+    <?php if (!empty($emailSent)): ?>
+      <div class="alert alert-success py-2">The link was also emailed to the user's registered address.</div>
+    <?php else: ?>
+      <div class="alert alert-warning py-2">Email delivery is not configured or failed. Copy this link and send it privately.</div>
+    <?php endif; ?>
+    <div class="alert alert-info py-2">
+      This link works once and expires in <?= (int)$hours ?> hours. It is shown only now.
     </div>
     <label class="form-label small">One-time setup link</label>
     <input class="form-control form-control-sm" id="setupLink" readonly value="<?= htmlspecialchars($link) ?>">

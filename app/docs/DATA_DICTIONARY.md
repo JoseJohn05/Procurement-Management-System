@@ -64,7 +64,7 @@ GET pages only read data. Login/logout change the session, not the database. Eve
 | `invoice_verify_post` | Finance verifies/rejects invoice | `invoices` UPDATE status/verifier/verified_at/note, `notifications` INSERT to supplier, `audit_logs` INSERT |
 | `project_store` | Create project | `projects` INSERT, `audit_logs` INSERT |
 | `user_setup_link_post` | Issue activation/reset link | `users` UPDATE token hash + expiry, `audit_logs` INSERT |
-| `account_setup_post` | Staff choose own password | `users` UPDATE `password_hash`, `activated_at`, clear token, `audit_logs` INSERT |
+| `account_setup_post` | Staff choose own password | `users` UPDATE `password_hash`, `activated_at`, clear token, `audit_logs` INSERT; activation confirmation email when SMTP enabled |
 | `approval_waive_post` | Waive a blocking step | `approvals` UPDATE status/comment/waiver fields, `audit_logs` INSERT |
 | `report_download` | CSV export | None - read-only GET |
 

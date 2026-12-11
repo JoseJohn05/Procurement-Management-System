@@ -33,7 +33,7 @@ Gaps to consider for future work: reverse auctions, supplier catalogues, invoice
 | Password length | Minimum 15 characters without MFA; maximum at least 64 | `Security::minLength()` = 15, max = 128 |
 | No composition rules | Length and blocklist, not forced symbols/case | No forced character classes; common-password blocklist enforced |
 | Secure storage | Strong one-way hashing, `password_verify()` | `password_hash()` with bcrypt cost 12; `password_verify()` used everywhere |
-| Secure recovery | Single-use, time-limited tokens; generic responses | 24-hour hashed activation/reset tokens; one-time use; login errors generic |
+| Secure recovery | Single-use, time-limited tokens; generic responses | 24-hour hashed activation/reset tokens, one-time use, emailed to the user when SMTP is configured; login errors generic |
 | Re-authentication for sensitive changes | Require current password before email/password change | Email changes require current password; password changes require current password |
 | Login throttling | Lock after repeated failures | 5 failures → 15-minute account lock |
 | Least privilege | RBAC | 16 permissions assigned per role; menu items hidden by permission |

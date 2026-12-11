@@ -173,11 +173,19 @@ final class SupplierController extends Controller
             'verified_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $stmt = App::db()->prepare('SELECT id FROM users WHERE supplier_id = :s LIMIT 1');
+        $stmt = App::db()->prepare(
+            'SELECT u.id, u.name, u.email FROM users u WHERE u.supplier_id = :s LIMIT 1'
+        );
         $stmt->execute([':s' => $id]);
-        $userId = (int)$stmt->fetchColumn();
-        if ($userId > 0) {
-            NotificationService::notify($userId, 'supplier_status', 'Supplier ' . $status, "Your supplier account was {$status}.", 'index.php?route=supplier_view&id=' . $id);
+        $account = $stmt->fetch();
+        if ($account) {
+            NotificationService::notify((int)$account['id'], 'supplier_status', 'Supplier ' . $status, "Your supplier account was {$status}.", 'index.php?route=supplier_view&id=' . $id);
+            \App\Services\MailService::sendToAddress(
+                (string)$account['email'],
+                'Supplier registration ' . $status,
+                "Your supplier registration has been {$status}. You can now sign in and view your procurement dashboard:\n\n" . App::url('login'),
+                (string)$account['name']
+            );
         }
         AuditService::log('verify_supplier', 'supplier', $id, ['status' => $status]);
 

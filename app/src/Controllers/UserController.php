@@ -138,7 +138,8 @@ final class UserController extends Controller
         AuditService::log('reset_password_link', 'user', $id);
 
         $link = App::url('account_setup') . '&token=' . urlencode($token);
-        $this->view('user/setup_link', ['target' => $user, 'link' => $link, 'hours' => $hours]);
+        $sent = $this->mailLink($user, $link, $hours, 'Reset your Built Environs password');
+        $this->view('user/setup_link', ['target' => $user, 'link' => $link, 'hours' => $hours, 'emailSent' => $sent]);
     }
 
     public function changePassword(): void
@@ -314,7 +315,8 @@ final class UserController extends Controller
         AuditService::log('issue_activation_link', 'user', $id);
 
         $link = App::url('account_setup') . '&token=' . urlencode($token);
-        $this->view('user/setup_link', ['target' => $user, 'link' => $link, 'hours' => $hours]);
+        $sent = $this->mailLink($user, $link, $hours, 'Activate your Built Environs account');
+        $this->view('user/setup_link', ['target' => $user, 'link' => $link, 'hours' => $hours, 'emailSent' => $sent]);
     }
 
     public function accountSetup(): void
@@ -365,7 +367,26 @@ final class UserController extends Controller
                                activated_at = NOW(), active = 1, must_change_password = 0 WHERE id = :id'
         )->execute([':p' => password_hash($password, PASSWORD_DEFAULT), ':id' => (int)$user['id']]);
         AuditService::log('activate_account', 'user', (int)$user['id']);
+        \App\Services\MailService::sendToAddress(
+            (string)$user['email'],
+            'Your Built Environs account is active',
+            "Your password has been set and your account is active. You can now sign in here:\n\n" . App::url('login') . "\n\nIf you did not do this, contact your administrator immediately.",
+            (string)$user['name']
+        );
         $this->redirect('login&activated=1');
+    }
+
+    /** @param array<string, mixed> $user */
+    private function mailLink(array $user, string $link, int $hours, string $subject): bool
+    {
+        return \App\Services\MailService::sendToAddress(
+            (string)$user['email'],
+            $subject,
+            "Use the link below to choose your own password:\n\n{$link}\n\n"
+                . "The link expires in {$hours} hours and can be used once. "
+                . "If you did not expect this, contact your administrator.",
+            (string)$user['name']
+        );
     }
 
     private function userByToken(string $token): ?array

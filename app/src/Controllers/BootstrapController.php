@@ -50,6 +50,12 @@ final class BootstrapController extends Controller
              WHERE id = :id'
         )->execute([':p' => password_hash($password, PASSWORD_DEFAULT), ':id' => (int)$user['id']]);
         AuditService::log('bootstrap_admin', 'user', (int)$user['id']);
+        \App\Services\MailService::sendToAddress(
+            (string)$user['email'],
+            'Built Environs administrator account active',
+            'Your administrator password has been set and your account is active. You can sign in here: ' . App::url('login'),
+            (string)$user['name']
+        );
         $this->redirect('login&activated=1');
     }
 

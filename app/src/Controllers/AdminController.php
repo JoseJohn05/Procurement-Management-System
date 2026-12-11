@@ -98,7 +98,15 @@ final class AdminController extends Controller
         AuditService::log('create_user', 'user', $id, ['email' => $email]);
 
         $link = App::url('account_setup') . '&token=' . urlencode($token);
-        $target = ['id' => $id, 'name' => $name];
-        $this->view('user/setup_link', ['target' => $target, 'link' => $link, 'hours' => $hours]);
+        $target = ['id' => $id, 'name' => $name, 'email' => $email];
+        $sent = \App\Services\MailService::sendToAddress(
+            $email,
+            'Activate your Built Environs account',
+            "Use the link below to choose your own password:\n\n{$link}\n\n"
+                . "The link expires in {$hours} hours and can be used once. "
+                . "If you did not expect this, contact your administrator.",
+            $name
+        );
+        $this->view('user/setup_link', ['target' => $target, 'link' => $link, 'hours' => $hours, 'emailSent' => $sent]);
     }
 }
