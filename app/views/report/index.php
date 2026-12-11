@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 $d = $data ?? [];
 $reports = [
     ['suppliers', 'Supplier registration report'],

@@ -6,6 +6,7 @@
 return [
     'app' => [
         'name'  => 'Built Environs - Procurement Management System',
+        // Fallback for emails/CLI only; web links derive from the current request.
         'url'   => 'http://localhost/Procurement%20Management%20System/',
         'debug'=> true,
     ],

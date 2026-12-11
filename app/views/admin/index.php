@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 $cards = [
     ['Users', $metrics['active_users'] . '/' . $metrics['users'], 'active / total'],
     ['Need setup', $metrics['needs_setup'], 'awaiting activation'],

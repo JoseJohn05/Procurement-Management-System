@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 $editing = $user !== null;
 $action = $editing ? 'user_update_post' : 'user_store';
 ?>

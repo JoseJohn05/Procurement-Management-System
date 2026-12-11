@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 
 $hour = (int)date('G');
 $partOfDay = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');

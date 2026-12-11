@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div><h1 class="h3 mb-1">Supplier evaluation</h1><p class="text-muted mb-0">Weighted 5 Rs scoring with optional AI-written rationale</p></div>

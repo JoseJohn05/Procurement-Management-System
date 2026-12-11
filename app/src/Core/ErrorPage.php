@@ -15,7 +15,7 @@ final class ErrorPage
         }
 
         $appName = App::config()['app']['name'];
-        $base = rtrim(App::config()['app']['url'], '/') . '/';
+        $base = '';
         $auth = App::auth();
 
         ob_start();

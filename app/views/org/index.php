@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 $render = function (int $parentId) use (&$render, $children, $base): void {
     $items = $children[$parentId] ?? [];
     if (!$items) {

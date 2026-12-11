@@ -24,7 +24,7 @@ final class OrgController extends Controller
 
         $this->view('org/index', [
             'children' => $children,
-            'base'     => rtrim(App::config()['app']['url'], '/') . '/',
+            'base'     => '',
         ]);
     }
 }

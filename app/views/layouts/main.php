@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 $menuAuth = \App\Core\App::auth();
 $can = static fn(string $slug): bool => $menuAuth->hasPermission($slug);
 $isSupplier = $menuAuth->hasRole('supplier');

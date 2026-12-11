@@ -12,13 +12,19 @@ function token(string $h): string { preg_match('/name="csrf_token" value="([^"]+
 function get(string $u, string $c): string { $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c]); $b=(string)curl_exec($ch); curl_close($ch); return $b; }
 function post(string $u,string $c,array $f): array { $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c,CURLOPT_POSTFIELDS=>http_build_query($f)]); $b=(string)curl_exec($ch); $s=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch); return [$s,$b]; }
 
-$login = get($base.'index.php?route=login',$cookie);
-echo 'Login shows bootstrap link: '.(str_contains($login,'route=bootstrap')?'yes':'no')."\n";
-$page = get($base.'index.php?route=bootstrap',$cookie);
-echo 'Bootstrap form: '.(str_contains($page,'First-time administrator setup')?'yes':'no')."\n";
-[$s,$result] = post($base.'index.php?route=bootstrap_post',$cookie,[
-    'csrf_token'=>token($page),'password'=>'short','confirm_password'=>'short',
-]);
-echo "Weak password rejected: {$s} ".(str_contains($result,'at least 15')?'yes':'no')."\n";
 $activated = $db->query("SELECT activated_at FROM users WHERE id = 20")->fetchColumn();
-echo 'Benjamin still unactivated: '.($activated ? 'no' : 'yes')."\n";
+$login = get($base.'index.php?route=login',$cookie);
+
+if ($activated) {
+    echo "Administrator already activated: {$activated}\n";
+    echo 'Bootstrap link hidden: '.(str_contains($login,'route=bootstrap')?'no':'yes')."\n";
+} else {
+    echo 'Login shows bootstrap link: '.(str_contains($login,'route=bootstrap')?'yes':'no')."\n";
+    $page = get($base.'index.php?route=bootstrap',$cookie);
+    echo 'Bootstrap form: '.(str_contains($page,'First-time administrator setup')?'yes':'no')."\n";
+    [$s,$result] = post($base.'index.php?route=bootstrap_post',$cookie,[
+        'csrf_token'=>token($page),'password'=>'short','confirm_password'=>'short',
+    ]);
+    echo "Weak password rejected: {$s} ".(str_contains($result,'at least 15')?'yes':'no')."\n";
+    echo 'Benjamin still unactivated: '.($db->query("SELECT activated_at FROM users WHERE id = 20")->fetchColumn() ? 'no' : 'yes')."\n";
+}

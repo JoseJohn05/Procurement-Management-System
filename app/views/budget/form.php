@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 $editing = $budget !== null;
 $action = $editing ? 'budget_update_post' : 'budget_store';
 $value = static fn(string $key, string $default = '') => htmlspecialchars((string)($budget[$key] ?? $default));

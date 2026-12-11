@@ -15,6 +15,8 @@ Layered PHP application (Object-Oriented Methodology):
 
 Core classes: `App` (container/config/URL), `Database` (PDO singleton), `Auth` (sessions, RBAC), `Router`, `Controller` (views, CSRF, redirects), `Model` (basic CRUD).
 
+Browser pages use relative asset/link URLs (`assets/...`, `index.php?route=...`) so the project works unchanged on another PC, a different hostname/port, or a different subdirectory. `App::baseUrl()` derives an absolute URL from the current request for emails, falling back to `app.url` in CLI/test runs.
+
 OOM principles: `User` is the parent of role-specific users (inheritance); `Supplier`, `ProcurementRequest`, `Budget`, `Bid`, `PurchaseOrder` encapsulate their data behind methods; `Approver`/`Notifiable` responsibilities are implemented by service interfaces/classes (polymorphism).
 
 ## Environment

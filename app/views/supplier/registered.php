@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 ?>
 <div class="container">
   <div class="row justify-content-center align-items-center" style="min-height:100vh">

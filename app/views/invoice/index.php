@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 $filters = ['pending', 'verified', 'rejected'];
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">

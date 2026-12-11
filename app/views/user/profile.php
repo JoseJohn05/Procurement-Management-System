@@ -1,5 +1,5 @@
 <?php
-$base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
+$base = ''; // relative URLs work on any host/path
 $uid = (int)($profile['id'] ?? 0);
 $picture = \App\Core\App::auth()->user()['picture'] ?? ($profile['profile_picture'] ?? null);
 ?>
