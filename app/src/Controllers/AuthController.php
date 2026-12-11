@@ -13,10 +13,17 @@ final class AuthController extends Controller
         if (App::auth()->check()) {
             $this->redirect('dashboard');
         }
+        $bootstrap = (int)App::db()->query(
+            "SELECT COUNT(*) FROM users u JOIN role_permission rp ON rp.role_id = u.role_id
+             JOIN permissions p ON p.id = rp.permission_id
+             WHERE p.slug = 'users.manage' AND u.active = 1 AND u.activated_at IS NOT NULL AND u.password_hash <> ''"
+        )->fetchColumn() === 0;
+
         $this->view('auth/login', [
             'error'     => '',
             'csrf'      => $this->csrfToken(),
             'activated' => isset($_GET['activated']),
+            'bootstrap' => $bootstrap,
         ], 'auth');
     }
 
@@ -42,6 +49,7 @@ final class AuthController extends Controller
             'error'     => 'Invalid email or password.',
             'csrf'      => $this->csrfToken(),
             'activated' => false,
+            'bootstrap' => false,
         ], 'auth');
     }
 

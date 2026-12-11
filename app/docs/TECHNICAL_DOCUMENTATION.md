@@ -119,16 +119,20 @@ Verify with `schtasks /query /tn "RuthProcurementSLA"`.
 
 ## Tests
 
-Integration test scripts in `app/tests/`:
+The test suite is self-contained: scripts create their own temporary users and data and clean up afterwards. There are no demo accounts to depend on.
 
-- `smoke.php` - schema counts and authentication.
-- `web_login.php` - login, CSRF and dashboard via cURL.
-- `supplier_flow.php` - registration, document upload, verification.
-- `request_flow.php` - request submission and two-step approval with budget commitment.
-- `tender_flow.php` - tender creation, publishing, invitation and bid.
-- `award_flow.php` - closed tender -> evaluation -> award -> PO -> delivery -> reports.
+Integration scripts in `app/tests/`:
 
-Run each with `C:\xampp\php\php.exe app\tests\<name>.php` from the project folder. Reset demo data by re-importing `seed.sql`.
+- `bootstrap_flow.php` - first-run administrator setup form and password policy.
+- `activation_flow.php` - one-time activation link and self-chosen password.
+- `admin_console_flow.php` - admin console metrics and quick user creation.
+- `self_contained_flow.php` - full request workflow: QS -> PM -> procurement -> accountant -> Finance Director, budget commitment.
+- `role_flow.php` - role permission editing and self-lockout guard.
+- `profile_flow.php` - profile edit, picture upload and password change.
+- `user_flow.php` - user create/edit/reset flows.
+- `smtp_sink.php` - local SMTP capture helper for email tests.
+
+Run each with `C:\xampp\php\php.exe app\tests\<name>.php` from the project folder.
 
 ## Unit tests
 

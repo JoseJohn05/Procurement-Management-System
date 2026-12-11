@@ -72,6 +72,8 @@ CREATE TABLE users (
   token_expires_at DATETIME NULL,
   activated_at DATETIME NULL,
   must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+  failed_logins INT UNSIGNED NOT NULL DEFAULT 0,
+  locked_until DATETIME NULL,
   department_id INT UNSIGNED NULL,
   supplier_id INT UNSIGNED NULL,
   phone VARCHAR(40) NULL,

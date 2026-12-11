@@ -7,9 +7,16 @@ use PHPUnit\Framework\TestCase;
 
 final class EvaluationServiceTest extends TestCase
 {
+    private int $userId;
+
     protected function setUp(): void
     {
         App::db()->beginTransaction();
+        $stmt = App::db()->prepare(
+            "INSERT INTO users (name, email, password_hash, role_id, active, activated_at) VALUES (?, ?, ?, 2, 1, NOW())"
+        );
+        $stmt->execute(['Unit Test User', 'unit-eval-' . random_int(1000, 9999) . '@example.mw', password_hash('BuiltPass@2026xy', PASSWORD_DEFAULT)]);
+        $this->userId = (int)App::db()->lastInsertId();
     }
 
     protected function tearDown(): void
@@ -46,9 +53,9 @@ final class EvaluationServiceTest extends TestCase
 
         $tenderStmt = $db->prepare(
             'INSERT INTO tenders (reference, title, department_id, opening_at, closing_at, status, created_by)
-             VALUES (?, ?, 1, NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY), ?, 1)'
+             VALUES (?, ?, 1, NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY), ?, ?)'
         );
-        $tenderStmt->execute(['TN-UNIT-1', 'Unit test tender', 'closed']);
+        $tenderStmt->execute(['TN-UNIT-1', 'Unit test tender', 'closed', $this->userId]);
         $tenderId = (int)$db->lastInsertId();
 
         $bidStmt = $db->prepare(

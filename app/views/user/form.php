@@ -34,7 +34,7 @@ $action = $editing ? 'user_update_post' : 'user_store';
           </select>
         </div>
         <?php if (!$editing): ?>
-          <div class="col-12"><label class="form-label">Temporary password *</label><input class="form-control" name="password" minlength="8" required value="Temp@12345"></div>
+          <div class="col-12"><label class="form-label">Temporary password *</label><input class="form-control" name="password" minlength="<?= \App\Core\Security::minLength() ?>" maxlength="<?= \App\Core\Security::maxLength() ?>" required></div>
         <?php else: ?>
           <div class="col-md-6">
             <label class="form-label">Account status</label>

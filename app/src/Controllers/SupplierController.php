@@ -46,8 +46,9 @@ final class SupplierController extends Controller
         $categories = $this->input('categories', []);
         $old        = compact('name', 'regNo', 'taxId', 'email', 'phone', 'address', 'categories');
 
-        if ($name === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
-            $this->registrationError('Complete all required fields. Password must be at least 8 characters.', $old);
+        $passwordError = \App\Core\Security::passwordError($password);
+        if ($name === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $passwordError !== null) {
+            $this->registrationError('Complete all required fields. ' . ($passwordError ?? ''), $old);
             return;
         }
 

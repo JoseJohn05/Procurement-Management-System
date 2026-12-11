@@ -8,7 +8,7 @@ $db = App::db();
 $adminEmail = 'temp-user-admin@example.mw';
 $db->prepare('DELETE FROM users WHERE email = :e')->execute([':e' => $adminEmail]);
 $adminStmt = $db->prepare('INSERT INTO users (name, email, password_hash, role_id, active) VALUES (?, ?, ?, 1, 1)');
-$adminStmt->execute(['Temp User Admin', $adminEmail, password_hash('TempUserAdmin@123', PASSWORD_DEFAULT)]);
+$adminStmt->execute(['Temp User Admin', $adminEmail, password_hash('BuiltPass@2026xy', PASSWORD_DEFAULT)]);
 $adminId = (int)$db->lastInsertId();
 
 $base = 'http://localhost/Procurement%20Management%20System/';
@@ -24,13 +24,13 @@ function login(string $email,string $pass,string $cookie): int {
     return $s;
 }
 
-echo 'Admin login: '.login($adminEmail,'TempUserAdmin@123',$cookie)."\n";
+echo 'Admin login: '.login($adminEmail,'BuiltPass@2026xy',$cookie)."\n";
 echo 'Audit page: '.(str_contains(get($base.'index.php?route=audit',$cookie),'Audit log')?'ok':'missing')."\n";
 
 $email = 'testuser'.random_int(100,999).'@example.mw';
 $h = get($base.'index.php?route=user_create',$cookie);
 [$s,$r,$b] = post($base.'index.php?route=user_store',$cookie,[
-    'csrf_token'=>token($h),'name'=>'Test User','email'=>$email,'role_id'=>2,'department_id'=>2,'password'=>'Temp@12345',
+    'csrf_token'=>token($h),'name'=>'Test User','email'=>$email,'role_id'=>2,'department_id'=>2,'password'=>'BuiltPass@2026xy',
 ]);
 echo "Create user: {$s}" . ($s>=400 ? ' '.strip_tags(substr($b,0,120)) : '') . "\n";
 
@@ -57,17 +57,17 @@ $h = get($base.'index.php?route=user_edit&id='.$id,$cookie);
 echo "Update user: {$s}" . ($s>=400 ? ' '.strip_tags(substr($b,0,120)) : '') . "\n";
 
 [$s] = post($base.'index.php?route=user_reset_post',$cookie,[
-    'csrf_token'=>token($list),'id'=>$id,'new_password'=>'NewPass@123',
+    'csrf_token'=>token($list),'id'=>$id,'new_password'=>'BuiltPass@2026xy',
 ]);
 echo "Reset password: {$s}\n";
 
-echo "Login with reset password: ".login($email,'NewPass@123',$cookie)."\n";
+echo "Login with reset password: ".login($email,'BuiltPass@2026xy',$cookie)."\n";
 $h = get($base.'index.php?route=profile',$cookie);
 [$s,$r,$b] = post($base.'index.php?route=password_change_post',$cookie,[
-    'csrf_token'=>token($h),'current_password'=>'NewPass@123','new_password'=>'Final@12345','confirm_password'=>'Final@12345',
+    'csrf_token'=>token($h),'current_password'=>'BuiltPass@2026xy','new_password'=>'BuiltPass@2026xy','confirm_password'=>'BuiltPass@2026xy',
 ]);
 echo "Change password: {$s}" . ($s>=400 ? ' '.strip_tags(substr($b,0,120)) : '') . "\n";
-echo "Login with new password: ".login($email,'Final@12345',$cookie)."\n";
+echo "Login with new password: ".login($email,'BuiltPass@2026xy',$cookie)."\n";
 echo "Test email: {$email}\n";
 
 $db->prepare('DELETE FROM audit_logs WHERE user_id IN (?, ?)')->execute([$id, $adminId]);

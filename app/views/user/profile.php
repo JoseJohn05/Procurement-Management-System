@@ -37,6 +37,7 @@ $picture = \App\Core\App::auth()->user()['picture'] ?? ($profile['profile_pictur
             <div class="col-md-6"><label class="form-label">Full name *</label><input class="form-control" name="name" required value="<?= htmlspecialchars($profile['name'] ?? '') ?>"></div>
             <div class="col-md-6"><label class="form-label">Email address *</label><input type="email" class="form-control" name="email" required value="<?= htmlspecialchars($profile['email'] ?? '') ?>"></div>
             <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" value="<?= htmlspecialchars($profile['phone'] ?? '') ?>"></div>
+            <div class="col-md-6"><label class="form-label">Current password <small class="text-muted">(required to change email)</small></label><input type="password" class="form-control" name="current_password" autocomplete="current-password"></div>
             <div class="col-md-6"><label class="form-label">Profile picture</label><input type="file" class="form-control" name="profile_picture" accept=".jpg,.jpeg,.png,.gif,.webp"></div>
             <div class="col-12">
               <div class="form-check">
@@ -67,8 +68,8 @@ $picture = \App\Core\App::auth()->user()['picture'] ?? ($profile['profile_pictur
         <form method="post" action="<?= $base ?>index.php?route=password_change_post">
           <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
           <div class="mb-3"><label class="form-label">Current password</label><input type="password" class="form-control" name="current_password" required></div>
-          <div class="mb-3"><label class="form-label">New password</label><input type="password" class="form-control" name="new_password" minlength="8" required></div>
-          <div class="mb-3"><label class="form-label">Confirm new password</label><input type="password" class="form-control" name="confirm_password" minlength="8" required></div>
+          <div class="mb-3"><label class="form-label">New password</label><input type="password" class="form-control" name="new_password" minlength="<?= \App\Core\Security::minLength() ?>" maxlength="<?= \App\Core\Security::maxLength() ?>" required></div>
+          <div class="mb-3"><label class="form-label">Confirm new password</label><input type="password" class="form-control" name="confirm_password" minlength="<?= \App\Core\Security::minLength() ?>" maxlength="<?= \App\Core\Security::maxLength() ?>" required></div>
           <button class="btn btn-outline-primary" type="submit">Change password</button>
         </form>
       </div>

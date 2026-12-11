@@ -12,7 +12,7 @@ foreach ([$adminEmail, $userEmail] as $mail) {
     $db->prepare('DELETE FROM users WHERE email = :e')->execute([':e' => $mail]);
 }
 $adminStmt = $db->prepare('INSERT INTO users (name, email, password_hash, role_id, active, activated_at) VALUES (?, ?, ?, 1, 1, NOW())');
-$adminStmt->execute(['Temp Activation Admin', $adminEmail, password_hash('ActivationAdmin@123', PASSWORD_DEFAULT)]);
+$adminStmt->execute(['Temp Activation Admin', $adminEmail, password_hash('BuiltPass@2026xy', PASSWORD_DEFAULT)]);
 $adminId = (int)$db->lastInsertId();
 $userStmt = $db->prepare("INSERT INTO users (name, email, password_hash, role_id, active) VALUES (?, ?, '', 2, 1)");
 $userStmt->execute(['Temp New Staff', $userEmail]);
@@ -31,7 +31,7 @@ function login(string $email,string $pass,string $cookie): int {
     return $s;
 }
 
-echo 'Admin login: '.login($adminEmail,'ActivationAdmin@123',$cookie)."\n";
+echo 'Admin login: '.login($adminEmail,'BuiltPass@2026xy',$cookie)."\n";
 $h = get($base.'index.php?route=users',$cookie);
 [$s] = post($base.'index.php?route=user_setup_link_post',$cookie,['csrf_token'=>token($h),'id'=>$userId]);
 echo "Issue setup link: {$s}\n";
@@ -48,10 +48,10 @@ $setupPage = get($link, $cookie);
 echo 'Setup form: '.(str_contains($setupPage,'Set your password')?'yes':'no')."\n";
 [$s,$loc,$result] = post($base.'index.php?route=account_setup_post',$cookie,[
     'csrf_token'=>token($setupPage),'token'=>$setupToken,
-    'password'=>'MyOwnPass@2026','confirm_password'=>'MyOwnPass@2026',
+    'password'=>'BuiltPass@2026xy','confirm_password'=>'BuiltPass@2026xy',
 ]);
 echo "Activate: {$s} -> {$loc}\n";
-echo 'Login with chosen password: '.login($userEmail,'MyOwnPass@2026',$cookie)."\n";
+echo 'Login with chosen password: '.login($userEmail,'BuiltPass@2026xy',$cookie)."\n";
 $activated = $db->query("SELECT activated_at FROM users WHERE id = {$userId}")->fetchColumn();
 echo 'Activated at: '.($activated ?: 'none')."\n";
 

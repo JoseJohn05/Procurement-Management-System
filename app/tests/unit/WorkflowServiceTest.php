@@ -7,9 +7,17 @@ use PHPUnit\Framework\TestCase;
 
 final class WorkflowServiceTest extends TestCase
 {
+    private int $requesterId;
+
     protected function setUp(): void
     {
-        App::db()->beginTransaction();
+        $db = App::db();
+        $db->beginTransaction();
+        $this->requesterId = $this->user('Unit Requester', 2);
+        $this->user('Unit QS', 11);
+        $this->user('Unit Officer', 3);
+        $this->user('Unit Accountant', 5);
+        $this->user('Unit Finance Director', 9);
     }
 
     protected function tearDown(): void
@@ -41,13 +49,27 @@ final class WorkflowServiceTest extends TestCase
         self::assertSame(4, (int)$stmt->fetchColumn());
     }
 
+    private function user(string $name, int $roleId): int
+    {
+        $stmt = App::db()->prepare(
+            'INSERT INTO users (name, email, password_hash, role_id, active, activated_at) VALUES (?, ?, ?, ?, 1, NOW())'
+        );
+        $stmt->execute([
+            $name,
+            strtolower(str_replace(' ', '-', $name)) . '-' . random_int(1000, 9999) . '@example.mw',
+            password_hash('BuiltPass@2026xy', PASSWORD_DEFAULT),
+            $roleId,
+        ]);
+        return (int)App::db()->lastInsertId();
+    }
+
     private function request(string $reference, float $amount): int
     {
         $stmt = App::db()->prepare(
             'INSERT INTO procurement_requests (reference, requester_id, department_id, title, status, total_amount)
-             VALUES (?, 5, 2, ?, ?, ?)'
+             VALUES (?, ?, 2, ?, ?, ?)'
         );
-        $stmt->execute([$reference, 'Unit test request', 'submitted', $amount]);
+        $stmt->execute([$reference, $this->requesterId, 'Unit test request', 'submitted', $amount]);
         return (int)App::db()->lastInsertId();
     }
 }

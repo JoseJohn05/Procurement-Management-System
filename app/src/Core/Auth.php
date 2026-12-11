@@ -30,9 +30,22 @@ final class Auth
         $stmt->execute([':email' => mb_strtolower(trim($email))]);
         $user = $stmt->fetch();
 
-        if (!$user || $user['password_hash'] === '' || !password_verify($password, $user['password_hash'])) {
+        if ($user && !empty($user['locked_until']) && strtotime($user['locked_until']) > time()) {
             return false;
         }
+
+        if (!$user || $user['password_hash'] === '' || !password_verify($password, $user['password_hash'])) {
+            if ($user) {
+                $attempts = (int)$user['failed_logins'] + 1;
+                $lock = $attempts >= 5 ? date('Y-m-d H:i:s', time() + 15 * 60) : null;
+                $this->db->prepare('UPDATE users SET failed_logins = :n, locked_until = :l WHERE id = :id')
+                    ->execute([':n' => $lock ? 0 : $attempts, ':l' => $lock, ':id' => (int)$user['id']]);
+            }
+            return false;
+        }
+
+        $this->db->prepare('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = :id')
+            ->execute([':id' => (int)$user['id']]);
 
         $permStmt = $this->db->prepare(
             'SELECT p.slug FROM permissions p

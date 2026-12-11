@@ -44,8 +44,9 @@ final class UserController extends Controller
         $departmentId = (int)$this->input('department_id', 0) ?: null;
         $password = (string)$this->input('password', '');
 
-        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $roleId === 0 || strlen($password) < 8) {
-            $this->showForm(null, 'Provide a name, valid email, role and a password of at least 8 characters.');
+        $passwordError = \App\Core\Security::passwordError($password);
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $roleId === 0 || $passwordError !== null) {
+            $this->showForm(null, 'Provide a name, valid email, role. ' . ($passwordError ?? ''));
             return;
         }
         if ($this->emailTaken($email)) {
@@ -177,6 +178,13 @@ final class UserController extends Controller
         }
 
         $current = $this->findUser($id);
+        if ($email !== $current['email']) {
+            $currentPassword = (string)$this->input('current_password', '');
+            if (!password_verify($currentPassword, (string)$current['password_hash'])) {
+                $this->showProfile('Your current password is required to change your email address.', '', 'profile');
+                return;
+            }
+        }
         $picturePath = $current['profile_picture'] ?? null;
 
         if ($this->input('remove_picture', '0') === '1') {
@@ -264,8 +272,8 @@ final class UserController extends Controller
         $error = '';
         if (!password_verify($current, $hash)) {
             $error = 'Current password is incorrect.';
-        } elseif (strlen($new) < 8) {
-            $error = 'New password must be at least 8 characters.';
+        } elseif (($passwordError = \App\Core\Security::passwordError($new)) !== null) {
+            $error = $passwordError;
         } elseif ($new !== $confirm) {
             $error = 'New passwords do not match.';
         }
@@ -339,10 +347,14 @@ final class UserController extends Controller
 
         $password = (string)$this->input('password', '');
         $confirm = (string)$this->input('confirm_password', '');
-        if (strlen($password) < 12 || $password !== $confirm) {
+        $error = \App\Core\Security::passwordError($password);
+        if ($error === null && $password !== $confirm) {
+            $error = 'Passwords do not match.';
+        }
+        if ($error !== null) {
             $this->view('auth/setup_password', [
                 'token' => $token, 'user' => $user,
-                'error' => 'Password must be at least 12 characters and both entries must match.',
+                'error' => $error,
                 'csrf'  => $this->csrfToken(),
             ], 'auth');
             return;
@@ -350,7 +362,7 @@ final class UserController extends Controller
 
         App::db()->prepare(
             'UPDATE users SET password_hash = :p, password_setup_token_hash = NULL, token_expires_at = NULL,
-                               activated_at = NOW(), must_change_password = 0 WHERE id = :id'
+                               activated_at = NOW(), active = 1, must_change_password = 0 WHERE id = :id'
         )->execute([':p' => password_hash($password, PASSWORD_DEFAULT), ':id' => (int)$user['id']]);
         AuditService::log('activate_account', 'user', (int)$user['id']);
         $this->redirect('login&activated=1');

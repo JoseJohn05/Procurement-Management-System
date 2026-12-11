@@ -12,7 +12,7 @@ foreach ([$adminEmail, $newEmail] as $mail) {
     $db->prepare('DELETE FROM users WHERE email = :e')->execute([':e' => $mail]);
 }
 $stmt = $db->prepare('INSERT INTO users (name, email, password_hash, role_id, active, activated_at) VALUES (?, ?, ?, 1, 1, NOW())');
-$stmt->execute(['Temp Console Admin', $adminEmail, password_hash('ConsoleAdmin@123', PASSWORD_DEFAULT)]);
+$stmt->execute(['Temp Console Admin', $adminEmail, password_hash('BuiltPass@2026xy', PASSWORD_DEFAULT)]);
 $adminId = (int)$db->lastInsertId();
 
 $base = 'http://localhost/Procurement%20Management%20System/';
@@ -23,7 +23,7 @@ function get(string $u, string $c): string { $ch=curl_init($u); curl_setopt_arra
 function post(string $u,string $c,array $f): array { $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c,CURLOPT_POSTFIELDS=>http_build_query($f)]); $b=(string)curl_exec($ch); $s=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch); return [$s,$b]; }
 
 $h = get($base.'index.php?route=login',$cookie);
-[$s] = post($base.'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>$adminEmail,'password'=>'ConsoleAdmin@123']);
+[$s] = post($base.'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>$adminEmail,'password'=>'BuiltPass@2026xy']);
 echo "Admin login: {$s}\n";
 $console = get($base.'index.php?route=admin',$cookie);
 echo 'Console: '.(str_contains($console,'Admin console') && str_contains($console,'User accounts') && str_contains($console,'Role summary') && str_contains($console,'Recent activity') ? 'ok' : 'missing')."\n";

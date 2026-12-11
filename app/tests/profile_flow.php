@@ -12,7 +12,7 @@ $email = 'temp-profile@example.mw';
 $newEmail = 'temp-profile-changed@example.mw';
 $db->prepare('DELETE FROM users WHERE email IN (?, ?)')->execute([$email, $newEmail]);
 $stmt = $db->prepare('INSERT INTO users (name, email, password_hash, role_id, active) VALUES (?, ?, ?, 2, 1)');
-$stmt->execute(['Temp Profile User', $email, password_hash('Profile@123', PASSWORD_DEFAULT)]);
+$stmt->execute(['Temp Profile User', $email, password_hash('BuiltPass@2026xy', PASSWORD_DEFAULT)]);
 $uid = (int)$db->lastInsertId();
 
 $base = 'http://localhost/Procurement%20Management%20System/';
@@ -23,7 +23,7 @@ function get(string $u, string $c): array { $ch=curl_init($u); curl_setopt_array
 function post(string $u,string $c,array $f): array { $ch=curl_init($u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_COOKIEJAR=>$c,CURLOPT_COOKIEFILE=>$c,CURLOPT_POSTFIELDS=>$f]); $b=(string)curl_exec($ch); $s=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch); return [$s,$b]; }
 
 $h = get($base.'index.php?route=login',$cookie)[1];
-[$s] = post($base.'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>$email,'password'=>'Profile@123']);
+[$s] = post($base.'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>$email,'password'=>'BuiltPass@2026xy']);
 echo "Login: {$s}\n";
 
 [$s,$h] = get($base.'index.php?route=profile',$cookie);
@@ -36,6 +36,7 @@ file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfF
     'name'       => 'Temp Profile Changed',
     'email'      => $newEmail,
     'phone'      => '+265 800 000 000',
+    'current_password' => 'BuiltPass@2026xy',
     'profile_picture' => new CURLFile($png, 'image/png', 'avatar.png'),
 ]);
 echo "Update profile: {$s}\n";
@@ -50,14 +51,14 @@ echo "Avatar route {$s}: type={$ct}, bytes=" . strlen($img) . "\n";
 
 $h = get($base.'index.php?route=profile',$cookie)[1];
 [$s,$b] = post($base.'index.php?route=password_change_post',$cookie,[
-    'csrf_token'=>token($h),'current_password'=>'Profile@123',
-    'new_password'=>'NewProfile@123','confirm_password'=>'NewProfile@123',
+    'csrf_token'=>token($h),'current_password'=>'BuiltPass@2026xy',
+    'new_password'=>'NewBuiltPass@2026xy','confirm_password'=>'NewBuiltPass@2026xy',
 ]);
 echo "Password change: {$s}, success=".(str_contains($b,'Your password has been changed.')?'yes':'no')."\n";
 
 get($base.'index.php?route=logout',$cookie);
 $h = get($base.'index.php?route=login',$cookie)[1];
-[$s] = post($base.'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>$newEmail,'password'=>'NewProfile@123']);
+[$s] = post($base.'index.php?route=login_post',$cookie,['csrf_token'=>token($h),'email'=>$newEmail,'password'=>'NewBuiltPass@2026xy']);
 echo "Login with new password: {$s}\n";
 
 $h = get($base.'index.php?route=profile',$cookie)[1];

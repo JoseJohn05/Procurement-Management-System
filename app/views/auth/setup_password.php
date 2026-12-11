@@ -14,9 +14,9 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
           <form method="post" action="<?= $base ?>index.php?route=account_setup_post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
             <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
-            <div class="mb-3"><label class="form-label">New password</label><input type="password" class="form-control" name="password" minlength="12" required></div>
-            <div class="mb-3"><label class="form-label">Confirm password</label><input type="password" class="form-control" name="confirm_password" minlength="12" required></div>
-            <small class="text-muted d-block mb-3">At least 12 characters. Use something only you know.</small>
+            <div class="mb-3"><label class="form-label">New password</label><input type="password" class="form-control" name="password" minlength="<?= \App\Core\Security::minLength() ?>" maxlength="<?= \App\Core\Security::maxLength() ?>" required></div>
+            <div class="mb-3"><label class="form-label">Confirm password</label><input type="password" class="form-control" name="confirm_password" minlength="<?= \App\Core\Security::minLength() ?>" maxlength="<?= \App\Core\Security::maxLength() ?>" required></div>
+            <small class="text-muted d-block mb-3">At least <?= \App\Core\Security::minLength() ?> characters. Use something only you know.</small>
             <button type="submit" class="btn btn-primary w-100">Activate account</button>
           </form>
         </div>

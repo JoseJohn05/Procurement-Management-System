@@ -12,6 +12,8 @@ $config = require __DIR__ . '/app/config/config.php';
 App::boot($config);
 
 $router = App::router();
+$router->get('bootstrap',         \App\Controllers\BootstrapController::class, 'index');
+$router->get('bootstrap_post',    \App\Controllers\BootstrapController::class, 'post');
 $router->get('login',        \App\Controllers\AuthController::class, 'login');
 $router->get('login_post',   \App\Controllers\AuthController::class, 'loginPost');
 $router->get('logout',       \App\Controllers\AuthController::class, 'logout');

@@ -28,6 +28,9 @@ $base = rtrim(\App\Core\App::config()['app']['url'], '/') . '/';
             </div>
             <button type="submit" class="btn btn-primary w-100">Sign in</button>
           </form>
+          <?php if (!empty($bootstrap)): ?>
+            <div class="alert alert-info py-2 mt-3 mb-0">First time here? <a href="<?= $base ?>index.php?route=bootstrap">Set up the administrator account</a>.</div>
+          <?php endif; ?>
           <p class="text-muted small mt-3 mb-0">Demo: admin@built-environs.mw / Admin@123</p>
         </div>
       </div>

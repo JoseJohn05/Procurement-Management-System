@@ -39,8 +39,8 @@ $selectedCategories = array_map('intval', $old['categories'] ?? []);
                 <input class="form-control" name="phone" value="<?= htmlspecialchars($old['phone'] ?? '') ?>">
               </div>
               <div class="col-md-6">
-                <label class="form-label">Password * <small class="text-muted">(min 8 characters)</small></label>
-                <input type="password" class="form-control" name="password" required minlength="8">
+                <label class="form-label">Password * <small class="text-muted">(at least <?= \App\Core\Security::minLength() ?> characters)</small></label>
+                <input type="password" class="form-control" name="password" required minlength="<?= \App\Core\Security::minLength() ?>" maxlength="<?= \App\Core\Security::maxLength() ?>">
               </div>
               <div class="col-12">
                 <label class="form-label">Address</label>
