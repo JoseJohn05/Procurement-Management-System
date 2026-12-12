@@ -151,6 +151,7 @@ Integration scripts in `app/tests/`:
 - `admin_console_flow.php` - admin console metrics and quick user creation.
 - `self_contained_flow.php` - full request workflow: QS -> PM -> procurement -> accountant -> Finance Director, budget commitment.
 - `gemini_flow.php` - verifies the Tier 2 rationale comes from Gemini rather than the template fallback.
+- `sample_upload_flow.php` - uploads the sample documents through supplier registration and verifies the three document types.
 - `role_flow.php` - role permission editing and self-lockout guard.
 - `profile_flow.php` - profile edit, picture upload and password change.
 - `user_flow.php` - user create/edit/reset flows.
