@@ -1,0 +1,10 @@
+# Binary files must never have line endings converted.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.docx binary
+*.doc binary
+*.phar binary
