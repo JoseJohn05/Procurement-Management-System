@@ -74,9 +74,11 @@ final class MailService
             }
 
             if (!empty($cfg['user']) && !empty($cfg['pass']) && in_array('AUTH', $caps, true)) {
+                // Gmail shows app passwords as "abcd efgh ijkl mnop"; strip display separators.
+                $password = preg_replace('/[\s-]+/', '', (string)$cfg['pass']) ?? '';
                 $this->command('AUTH LOGIN', [334]);
                 $this->command(base64_encode((string)$cfg['user']), [334]);
-                $this->command(base64_encode((string)$cfg['pass']), [235]);
+                $this->command(base64_encode($password), [235]);
             }
 
             $from = (string)$cfg['from_email'];
