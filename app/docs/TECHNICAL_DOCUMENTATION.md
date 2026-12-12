@@ -72,7 +72,7 @@ Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The 
 
 **Tier 1 (authoritative):** `App\Services\EvaluationService::score()` computes `total = sum(normalised criterion x weight / 100)`. Criteria and weights live in `evaluation_criteria` (5 Rs + compliance). Price and lead time are normalised relative to the bids in that tender; quality uses past on-time delivery (neutral 80 prior when no history); place uses a documented location heuristic; compliance uses verification status and document count. Every sub-score is stored in `evaluation_scores` with a snapshot of the evaluation, so results are explainable and auditable.
 
-**Tier 2 (optional):** if `llm.enabled` and `llm.api_key` are set in `config.local.php`, the service calls Google Gemini (`gemini-3.5-flash-lite` by default) with **only** criterion names, weights and 0–100 scores, requesting a JSON object with a `rationale` string. If the call fails or is disabled, a deterministic template rationale is used. Supplier names, prices and confidential figures are never sent. The free tier states that submitted content may be used to improve Google's products; therefore real supplier documents must not be sent. Use the paid tier or redact data before enabling with real data.
+**Tier 2 (optional):** if `llm.enabled` and `llm.api_key` are set in `config.local.php`, the service calls Google Gemini (`gemini-3.5-flash-lite` by default) with **only** criterion names, weights and 0–100 scores, requesting a JSON object with a `rationale` string. The call uses Windows `curl.exe` with a temporary config file (so the key is never in process arguments) because PHP's OpenSSL cURL cannot complete TLS to Google on this machine; a current CA bundle is installed at `C:\xampp\php\extras\ssl\cacert.pem`. If the call fails or is disabled, a deterministic template rationale is used. Supplier names, prices and confidential figures are never sent. The free tier states that submitted content may be used to improve Google's products; therefore real supplier documents must not be sent. Use the paid tier or redact data before enabling with real data.
 
 **Tier 3 (optional):** budget utilisation and supplier ranking analytics in `ReportController`.
 
@@ -150,6 +150,7 @@ Integration scripts in `app/tests/`:
 - `activation_flow.php` - one-time activation link and self-chosen password.
 - `admin_console_flow.php` - admin console metrics and quick user creation.
 - `self_contained_flow.php` - full request workflow: QS -> PM -> procurement -> accountant -> Finance Director, budget commitment.
+- `gemini_flow.php` - verifies the Tier 2 rationale comes from Gemini rather than the template fallback.
 - `role_flow.php` - role permission editing and self-lockout guard.
 - `profile_flow.php` - profile edit, picture upload and password change.
 - `user_flow.php` - user create/edit/reset flows.

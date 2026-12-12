@@ -148,25 +148,50 @@ final class EvaluationService
 
         $url = 'https://generativelanguage.googleapis.com/v1beta/models/'
             . rawurlencode($cfg['model']) . ':generateContent?key=' . rawurlencode($cfg['api_key']);
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
-            CURLOPT_POSTFIELDS => $body,
-            CURLOPT_TIMEOUT => (int)$cfg['timeout'],
-        ]);
-        $response = curl_exec($ch);
-        $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200 && $response !== false;
-        curl_close($ch);
-
-        if (!$ok) {
+        $response = self::geminiRequest($url, $body, (int)($cfg['timeout'] ?? 30));
+        if ($response === null) {
             return $template;
         }
-        $json = json_decode((string)$response, true);
+        $json = json_decode($response, true);
         $text = $json['candidates'][0]['content']['parts'][0]['text'] ?? '';
         $parsed = json_decode($text, true);
         return is_array($parsed) && !empty($parsed['rationale']) ? (string)$parsed['rationale'] : $template;
+    }
+
+    /** Use system curl.exe (Schannel) with a temp config so the key is not in process arguments. */
+    private static function geminiRequest(string $url, string $body, int $timeout): ?string
+    {
+        $tmp = sys_get_temp_dir();
+        $prefix = 'gemini_' . bin2hex(random_bytes(8));
+        $payloadPath = $tmp . '/' . $prefix . '.json';
+        $configPath = $tmp . '/' . $prefix . '.cfg';
+        $responsePath = $tmp . '/' . $prefix . '.out';
+        $errorPath = $tmp . '/' . $prefix . '.err';
+
+        file_put_contents($payloadPath, $body);
+        $curl = 'C:/Windows/System32/curl.exe';
+        if (!is_file($curl)) {
+            $curl = 'curl.exe';
+        }
+        $config = 'url = "' . str_replace('"', '\\"', $url) . '"' . "\n"
+            . "request = POST\n"
+            . "header = \"Content-Type: application/json\"\n"
+            . 'data-binary = "@' . str_replace('\\', '/', $payloadPath) . '"' . "\n"
+            . 'max-time = ' . max(5, $timeout) . "\n"
+            . "silent\nshow-error\n"
+            . 'output = "' . str_replace('\\', '/', $responsePath) . '"' . "\n";
+        file_put_contents($configPath, $config);
+
+        $command = escapeshellarg($curl) . ' -K ' . escapeshellarg($configPath) . ' 2> ' . escapeshellarg($errorPath);
+        exec($command, $output, $status);
+        $response = is_file($responsePath) ? file_get_contents($responsePath) : false;
+
+        @unlink($payloadPath);
+        @unlink($configPath);
+        @unlink($responsePath);
+        @unlink($errorPath);
+
+        return $status === 0 && $response !== false ? $response : null;
     }
 
     public static function templateRationale(array $result): string
