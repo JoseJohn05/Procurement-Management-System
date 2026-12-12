@@ -49,7 +49,9 @@ Copy `app/config/config.example.php` to `app/config/config.local.php` and set th
 ],
 ```
 
-`MailService` speaks SMTP directly (STARTTLS + LOGIN supported). With email disabled, activation/reset links are still shown once to the administrator. All attempts are logged in `app/storage/logs/mail.log`.
+`MailService` speaks SMTP directly (STARTTLS + LOGIN supported). Set `mail.test_recipient` to a real inbox during development to redirect every message there; the subject is prefixed with the intended recipient and `app/storage/logs/mail.log` records both addresses. With email disabled, activation/reset links are still shown once to the administrator. All attempts are logged in `app/storage/logs/mail.log`.
+
+Administrators can test delivery from **Admin console → SMTP test** (`?route=mail_test`) instead of using the CLI helper. Genuine user email addresses are required for delivery — placeholder addresses will bounce or fail.
 
 ## Database
 

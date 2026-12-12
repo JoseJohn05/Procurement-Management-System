@@ -34,6 +34,8 @@ return [
         'encryption'=> 'none', // none or tls (STARTTLS)
         'from_email'=> 'noreply@built-environs.mw',
         'from_name' => 'Built Environs Procurement System',
+        // Testing: when set, every message is delivered here instead of the real recipient.
+        'test_recipient' => '',
     ],
     // Tier 2 is optional. Leave enabled=false until a key is configured.
     'llm' => [

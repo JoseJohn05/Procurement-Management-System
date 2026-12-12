@@ -56,6 +56,51 @@ final class AdminController extends Controller
         ]);
     }
 
+    public function mailTest(): void
+    {
+        $this->requirePermission('users.manage');
+        $cfg = App::config()['mail'];
+        $this->view('admin/mail_test', [
+            'recipient' => (string)($cfg['test_recipient'] ?? '') ?: (string)($cfg['user'] ?? ''),
+            'enabled'   => !empty($cfg['enabled']),
+            'result'    => null,
+            'error'     => '',
+            'csrf'      => $this->csrfToken(),
+        ]);
+    }
+
+    public function mailTestPost(): void
+    {
+        $this->requirePermission('users.manage');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $to = trim((string)$this->input('recipient', ''));
+        $cfg = App::config()['mail'];
+        $error = '';
+        $result = null;
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            $error = 'Enter a valid email address.';
+        } elseif (empty($cfg['enabled'])) {
+            $error = 'SMTP is disabled. Enable it in app/config/config.local.php.';
+        } else {
+            $result = \App\Services\MailService::sendToAddress(
+                $to,
+                'Built Environs SMTP test',
+                'If you received this message, SMTP is configured correctly.'
+            );
+        }
+        $this->view('admin/mail_test', [
+            'recipient' => $to,
+            'enabled'   => !empty($cfg['enabled']),
+            'result'    => $result,
+            'error'     => $error,
+            'csrf'      => $this->csrfToken(),
+        ]);
+    }
+
     public function userStore(): void
     {
         $this->requirePermission('users.manage');

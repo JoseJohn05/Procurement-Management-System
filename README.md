@@ -32,6 +32,8 @@ There are **no demo accounts, demo suppliers or sample budgets/projects**. On a 
 
 All other real staff (Angela Katola, Robert Mtambo, Christian Mandalasi, Crispin Changwera, quantity surveyors, site staff, foremen and the finance team) are loaded from the company hierarchy but are **inactive** until an administrator opens **Admin console → Users**, chooses **Setup link**, and privately sends the one-time link to the staff member. The link is valid for 24 hours and the staff member chooses their own password. Suppliers create their own accounts through the public registration form. No shared or generated demo passwords exist.
 
+SMTP can be tested from **Admin console → SMTP test** (`?route=mail_test`) in the browser. Set `mail.test_recipient` in `config.local.php` to redirect all development emails to one real inbox. The CLI helper `app/tests/mail_check.php` also remains available.
+
 ## Structure
 
 ```

@@ -73,6 +73,8 @@ $router->get('account_setup_post',\App\Controllers\UserController::class, 'accou
 $router->get('organisation',       \App\Controllers\OrgController::class, 'index');
 $router->get('admin',              \App\Controllers\AdminController::class, 'index');
 $router->get('admin_user_store',   \App\Controllers\AdminController::class, 'userStore');
+$router->get('mail_test',          \App\Controllers\AdminController::class, 'mailTest');
+$router->get('mail_test_post',     \App\Controllers\AdminController::class, 'mailTestPost');
 $router->get('roles',             \App\Controllers\RoleController::class, 'index');
 $router->get('role_edit',         \App\Controllers\RoleController::class, 'edit');
 $router->get('role_update_post',  \App\Controllers\RoleController::class, 'updatePost');

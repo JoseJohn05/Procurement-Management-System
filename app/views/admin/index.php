@@ -16,6 +16,7 @@ $cards = [
     <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=roles">Role permissions</a>
     <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=audit">Audit log</a>
     <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=organisation">Organisation</a>
+    <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=mail_test">SMTP test</a>
   </div>
 </div>
 

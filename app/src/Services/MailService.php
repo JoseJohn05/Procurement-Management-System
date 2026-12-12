@@ -48,7 +48,13 @@ final class MailService
     public function send(string $to, string $subject, string $body): bool
     {
         $cfg = App::config()['mail'];
-        $this->logLine = date('Y-m-d H:i:s') . ' to=' . $to . ' subject=' . $subject . ' ';
+        $originalTo = $to;
+        $testRecipient = trim((string)($cfg['test_recipient'] ?? ''));
+        if ($testRecipient !== '' && filter_var($testRecipient, FILTER_VALIDATE_EMAIL)) {
+            $subject = '[Test: would go to ' . $originalTo . '] ' . $subject;
+            $to = $testRecipient;
+        }
+        $this->logLine = date('Y-m-d H:i:s') . ' to=' . $to . ' (original=' . $originalTo . ') subject=' . $subject . ' ';
 
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
             $this->log('invalid recipient');
