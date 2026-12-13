@@ -63,6 +63,7 @@ app/storage/              uploads and logs (git-ignored content)
 - `app/docs/diagrams/` - ERD, use case, class, sequence and activity diagrams (Mermaid)
 - `app/docs/DATA_DICTIONARY.md` - table inventory and form-to-table matrix
 - `app/docs/BENCHMARK_ACCOUNT_MANAGEMENT.md` - comparable systems and account-management practice
+- `app/docs/AI_FEATURE_TODO.md` - embedded AI copilot build plan and safeguards
 
 ## Remaining work
 

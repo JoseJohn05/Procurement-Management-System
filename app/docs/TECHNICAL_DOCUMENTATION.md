@@ -76,7 +76,7 @@ Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The 
 
 **Tier 3 (optional):** budget utilisation and supplier ranking analytics in `ReportController`.
 
-No tier awards a contract automatically; a human confirms the award.
+No tier awards a contract automatically; a human confirms the award. The build plan for the embedded AI copilot (bid comparison, request explainer, policy assistant) is in `app/docs/AI_FEATURE_TODO.md`.
 
 ## Hierarchy and account activation
 
