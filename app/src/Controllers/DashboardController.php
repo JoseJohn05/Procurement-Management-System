@@ -143,6 +143,7 @@ final class DashboardController extends Controller
             'actions'        => $actions,
             'unread'         => $unread,
             'showDemo'       => $auth->hasRole('admin'),
+            'csrf'           => $this->csrfToken(),
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Core\App;
 use App\Core\Controller;
 use App\Models\SupplierModel;
 use App\Services\AuditService;
+use App\Services\AiAssistantService;
 use App\Services\NotificationService;
 
 final class SupplierController extends Controller
@@ -147,7 +148,28 @@ final class SupplierController extends Controller
             'categoryNames' => $categoryNames,
             'user'          => App::auth()->user(),
             'supplier_csrf' => $this->csrfToken(),
+            'aiOutput'      => AiAssistantService::storedOutput('supplier_summary', 'supplier', $id),
         ]);
+    }
+
+    public function aiSummaryPost(): void
+    {
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $id = (int)$this->input('id', 0);
+        $supplier = $this->suppliers->find($id);
+        if (!$supplier) {
+            $this->notFound('Supplier not found.');
+        }
+        $isOwner = (int)(App::auth()->user()['supplier_id'] ?? 0) === $id;
+        if (!App::auth()->hasPermission('suppliers.manage') && !$isOwner) {
+            $this->deny('Not allowed to explain this supplier.');
+        }
+        $this->json(AiAssistantService::supplierSummary($id));
     }
 
     public function verifyPost(): void

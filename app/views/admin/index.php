@@ -15,6 +15,8 @@ $cards = [
   <div class="d-flex gap-2 flex-wrap">
     <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=roles">Role permissions</a>
     <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=audit">Audit log</a>
+    <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=ai_audit">AI audit</a>
+    <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=ai_health">AI health</a>
     <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=organisation">Organisation</a>
     <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>index.php?route=mail_test">SMTP test</a>
   </div>
@@ -85,6 +87,19 @@ $cards = [
 
   <div class="col-xl-4">
     <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white"><strong>Policy assistant</strong></div>
+      <div class="card-body">
+        <p class="small text-muted">AI-generated decision aid — verify before acting.</p>
+        <form id="admin-ai-policy-form">
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+          <input class="form-control form-control-sm mb-2" name="question" maxlength="300" required placeholder="Ask about a threshold">
+          <button class="btn btn-primary btn-sm w-100" type="submit">Ask policy assistant</button>
+        </form>
+        <div id="admin-ai-policy-output" class="small mt-2"></div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
       <div class="card-header bg-white"><strong>Quick create user</strong></div>
       <div class="card-body">
         <p class="small text-muted">A one-time activation link is generated; the user chooses their own password.</p>
@@ -98,6 +113,18 @@ $cards = [
               <?php foreach ($rolesList as $r): ?><option value="<?= (int)$r['id'] ?>"><?= htmlspecialchars($r['name']) ?></option><?php endforeach; ?>
             </select>
           </div>
+
+          <script>
+          document.getElementById('admin-ai-policy-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const output = document.getElementById('admin-ai-policy-output');
+            output.textContent = 'Checking policy rules...';
+            const response = await fetch('index.php?route=ai_policy_post', {method:'POST', body:new URLSearchParams(new FormData(event.currentTarget))});
+            const data = await response.json();
+            if (!response.ok) { output.textContent = data.error || 'Policy answer failed.'; return; }
+            output.textContent = data.text + (data.sources?.length ? ' Sources: ' + data.sources.join(', ') : '');
+          });
+          </script>
           <div class="mb-2"><label class="form-label small">Designation</label>
             <select class="form-select form-select-sm" name="designation_id">
               <option value="">Unassigned</option>

@@ -45,6 +45,37 @@ $canVerify = \App\Core\App::auth()->hasPermission('suppliers.verify');
       </div>
     </div>
   </div>
+
+  <div class="card shadow-sm mt-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <strong>Supplier performance assistant</strong>
+      <button class="btn btn-outline-primary btn-sm" type="button" id="ai-supplier-button">Summarise performance</button>
+    </div>
+    <div class="card-body">
+      <p class="small text-muted">AI-generated decision aid — verify before acting.</p>
+      <div id="ai-supplier-output">
+        <?php if ($aiOutput): ?>
+          <p><?= nl2br(htmlspecialchars($aiOutput['text'])) ?></p>
+          <ul><?php foreach ($aiOutput['points'] ?? [] as $point): ?><li><?= htmlspecialchars($point) ?></li><?php endforeach; ?></ul>
+        <?php else: ?><p class="text-muted mb-0">No summary has been generated yet.</p><?php endif; ?>
+      </div>
+    </div>
+  </div>
+  <script>
+  document.getElementById('ai-supplier-button').addEventListener('click', async () => {
+    const output = document.getElementById('ai-supplier-output');
+    output.textContent = 'Generating summary...';
+    const body = new URLSearchParams({csrf_token: <?= json_encode($supplier_csrf ?? '') ?>, id: <?= (int)$supplier['id'] ?>});
+    const response = await fetch('index.php?route=ai_supplier_summary_post', {method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body});
+    const data = await response.json();
+    if (!response.ok) { output.textContent = data.error || 'AI summary failed.'; return; }
+    output.innerHTML = '<p></p><ul></ul>';
+    output.querySelector('p').textContent = data.text;
+    for (const point of data.points || []) {
+      const li = document.createElement('li'); li.textContent = point; output.querySelector('ul').appendChild(li);
+    }
+  });
+  </script>
   <div class="col-md-6">
     <div class="card shadow-sm h-100">
       <div class="card-header bg-white"><strong>Submitted documents</strong></div>

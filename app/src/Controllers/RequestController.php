@@ -7,6 +7,7 @@ use App\Core\App;
 use App\Core\Controller;
 use App\Models\RequestModel;
 use App\Services\AuditService;
+use App\Services\AiAssistantService;
 use App\Services\BudgetService;
 use App\Services\NotificationService;
 use App\Services\WorkflowService;
@@ -138,8 +139,28 @@ final class RequestController extends Controller
             'canVerifyBudget' => App::auth()->hasPermission('budgets.manage') && empty($request['budget_verified_at']),
             'canVerifyMaterials' => App::auth()->hasRole('project_manager') && $request['project_id'] !== null && empty($request['materials_verified_at']),
             'canWaive'        => App::auth()->hasPermission('requests.waive'),
+            'aiOutput'        => AiAssistantService::storedOutput('request_summary', 'procurement_request', $id),
             'csrf'            => $this->csrfToken(),
         ]);
+    }
+
+    public function aiSummaryPost(): void
+    {
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $id = (int)$this->input('id', 0);
+        $request = $this->requests->detailed($id);
+        if (!$request) {
+            $this->notFound('Request not found.');
+        }
+        if (!App::auth()->hasPermission('requests.view_all') && (int)$request['requester_id'] !== App::auth()->id()) {
+            $this->deny('Not allowed to explain this request.');
+        }
+        $this->json(AiAssistantService::requestSummary($id));
     }
 
     public function decisionPost(): void

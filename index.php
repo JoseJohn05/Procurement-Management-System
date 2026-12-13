@@ -23,11 +23,13 @@ $router->get('supplier_register_post', \App\Controllers\SupplierController::clas
 $router->get('supplier_registered', \App\Controllers\SupplierController::class, 'registered');
 $router->get('suppliers',           \App\Controllers\SupplierController::class, 'index');
 $router->get('supplier_view',       \App\Controllers\SupplierController::class, 'show');
+$router->get('ai_supplier_summary_post', \App\Controllers\SupplierController::class, 'aiSummaryPost');
 $router->get('supplier_verify_post',\App\Controllers\SupplierController::class, 'verifyPost');
 $router->get('requests',            \App\Controllers\RequestController::class, 'index');
 $router->get('request_create',      \App\Controllers\RequestController::class, 'create');
 $router->get('request_store',       \App\Controllers\RequestController::class, 'store');
 $router->get('request_view',        \App\Controllers\RequestController::class, 'show');
+$router->get('ai_request_summary_post', \App\Controllers\RequestController::class, 'aiSummaryPost');
 $router->get('request_decision_post', \App\Controllers\RequestController::class, 'decisionPost');
 $router->get('request_escalate_post', \App\Controllers\RequestController::class, 'escalatePost');
 $router->get('budget_verify_post',   \App\Controllers\RequestController::class, 'budgetVerifyPost');
@@ -43,6 +45,7 @@ $router->get('tender_close_post',  \App\Controllers\TenderController::class, 'cl
 $router->get('evaluations',        \App\Controllers\EvaluationController::class, 'index');
 $router->get('evaluation_run_post',\App\Controllers\EvaluationController::class, 'runPost');
 $router->get('evaluation_show',    \App\Controllers\EvaluationController::class, 'show');
+$router->get('ai_bid_compare_post', \App\Controllers\EvaluationController::class, 'comparePost');
 $router->get('evaluation_award_post',\App\Controllers\EvaluationController::class, 'awardPost');
 $router->get('orders',             \App\Controllers\OrderController::class, 'index');
 $router->get('order_view',         \App\Controllers\OrderController::class, 'show');
@@ -89,6 +92,9 @@ $router->get('invoice_file',        \App\Controllers\InvoiceController::class, '
 $router->get('projects',            \App\Controllers\ProjectController::class, 'index');
 $router->get('project_create',      \App\Controllers\ProjectController::class, 'create');
 $router->get('project_store',       \App\Controllers\ProjectController::class, 'store');
+$router->get('ai_policy_post',      \App\Controllers\AiController::class, 'policyPost');
+$router->get('ai_audit',            \App\Controllers\AiController::class, 'audit');
+$router->get('ai_health',           \App\Controllers\AiController::class, 'health');
 
 $route = isset($_GET['route']) ? (string)$_GET['route'] : '';
 $router->dispatch($route);

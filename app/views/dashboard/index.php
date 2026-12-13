@@ -75,11 +75,34 @@ $scopeLine = $isSupplier
     <?php endif; ?>
   </header>
 
+  <section class="dash-section dash-panel" aria-labelledby="ai-policy-title">
+    <div class="dash-section__head"><h2 id="ai-policy-title">Policy help</h2><p>Grounded in seeded approval rules. AI never changes records.</p></div>
+    <form id="ai-policy-form" class="d-flex gap-2">
+      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+      <input class="form-control" name="question" maxlength="300" required placeholder="Ask about thresholds or approvals">
+      <button class="btn btn-primary" type="submit">Ask</button>
+    </form>
+    <div id="ai-policy-output" class="mt-3 small text-muted">AI-generated decision aid — verify before acting.</div>
+  </section>
+
   <?php if ($actions): ?>
     <section class="dash-section" aria-labelledby="dash-actions-title">
       <div class="dash-section__head">
         <h2 id="dash-actions-title">Start here</h2>
       </div>
+
+      <script>
+      document.getElementById('ai-policy-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const output = document.getElementById('ai-policy-output');
+        output.textContent = 'Checking policy rules...';
+        const response = await fetch('index.php?route=ai_policy_post', {method:'POST', body:new URLSearchParams(new FormData(event.currentTarget))});
+        const data = await response.json();
+        if (!response.ok) { output.textContent = data.error || 'Policy answer failed.'; return; }
+        output.textContent = data.text;
+        if (data.sources?.length) output.textContent += ' Sources: ' + data.sources.join(', ');
+      });
+      </script>
       <ul class="dash-actions">
         <?php foreach ($actions as $action): ?>
           <li>

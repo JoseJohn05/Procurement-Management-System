@@ -7,6 +7,7 @@ use App\Core\App;
 use App\Core\Controller;
 use PDO;
 use App\Services\AuditService;
+use App\Services\AiAssistantService;
 use App\Services\EvaluationService;
 use App\Services\NotificationService;
 
@@ -78,8 +79,26 @@ final class EvaluationController extends Controller
         $this->view('evaluation/show', [
             'evaluation' => $evaluation,
             'scores'     => $scoreStmt->fetchAll(),
+            'aiOutput'   => AiAssistantService::storedOutput('bid_compare', 'tender', (int)$evaluation['tender_id']),
             'csrf'       => $this->csrfToken(),
         ]);
+    }
+
+    public function comparePost(): void
+    {
+        $this->requirePermission('bids.evaluate');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->verifyCsrf()) {
+            http_response_code(400);
+            echo 'Invalid request (CSRF check failed).';
+            return;
+        }
+        $tenderId = (int)$this->input('tender_id', 0);
+        $stmt = App::db()->prepare('SELECT id FROM tenders WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $tenderId]);
+        if (!$stmt->fetch()) {
+            $this->notFound('Tender not found.');
+        }
+        $this->json(AiAssistantService::bidComparison($tenderId));
     }
 
     public function awardPost(): void

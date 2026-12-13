@@ -45,6 +45,17 @@ return [
         'api_key' => '',
         'timeout' => 30,
     ],
+    'ai' => [
+        'features' => [
+            'bid_compare' => true,
+            'request_summary' => true,
+            'policy' => true,
+            'supplier_summary' => true,
+        ],
+        'rate_limit_per_hour' => 20,
+        'prompt_max_chars' => 6000,
+        'response_max_chars' => 6000,
+    ],
     'upload' => [
         'max_bytes' => 5242880, // 5 MB
         'allowed'   => ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
