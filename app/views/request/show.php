@@ -42,7 +42,7 @@ $base = ''; // relative URLs work on any host/path
         </dl>
       </div>
     </div>
-    <div class="card shadow-sm">
+    <div class="card shadow-sm mb-3">
       <div class="card-header bg-white"><strong>Line items</strong></div>
       <div class="table-responsive">
         <table class="table table-sm mb-0">
@@ -61,19 +61,20 @@ $base = ''; // relative URLs work on any host/path
         </table>
       </div>
 
-      <div class="card shadow-sm mt-3">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-          <strong>Request explainer</strong>
-          <button class="btn btn-outline-primary btn-sm" type="button" id="ai-request-button">Explain this request</button>
-        </div>
-        <div class="card-body">
-          <p class="small text-muted">AI-generated decision aid — verify before acting.</p>
-          <div id="ai-request-output">
-            <?php if ($aiOutput): ?>
-              <p><?= nl2br(htmlspecialchars($aiOutput['text'])) ?></p>
-              <ul><?php foreach ($aiOutput['points'] ?? [] as $point): ?><li><?= htmlspecialchars($point) ?></li><?php endforeach; ?></ul>
-            <?php else: ?><p class="text-muted mb-0">No explanation has been generated yet.</p><?php endif; ?>
-          </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong>Request explainer</strong>
+        <button class="btn btn-outline-primary btn-sm" type="button" id="ai-request-button">Explain this request</button>
+      </div>
+      <div class="card-body">
+        <p class="small text-muted">AI-generated decision aid — verify before acting.</p>
+        <div id="ai-request-output">
+          <?php if ($aiOutput): ?>
+            <p><?= nl2br(htmlspecialchars($aiOutput['text'])) ?></p>
+            <ul><?php foreach ($aiOutput['points'] ?? [] as $point): ?><li><?= htmlspecialchars($point) ?></li><?php endforeach; ?></ul>
+          <?php else: ?><p class="text-muted mb-0">No explanation has been generated yet.</p><?php endif; ?>
         </div>
       </div>
     </div>

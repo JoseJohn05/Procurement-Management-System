@@ -76,7 +76,19 @@ Relationships use InnoDB foreign keys; monetary values are `DECIMAL(14,2)`. The 
 
 **Tier 3 (optional):** budget utilisation and supplier ranking analytics in `ReportController`.
 
-No tier awards a contract automatically; a human confirms the award. The build plan for the embedded AI copilot (bid comparison, request explainer, policy assistant) is in `app/docs/AI_FEATURE_TODO.md`.
+No tier awards a contract automatically; a human confirms the award.
+
+## Embedded AI assistants
+
+`App\Services\AiAssistantService` provides workflow-grounded assistants for bid comparison, request explanation, policy questions and supplier performance. Each assistant builds a sanitized payload, requests a strict JSON schema from Gemini, stores the response in `ai_outputs`, and writes an audit entry. Gemini is optional; if disabled, rate-limited or unavailable, the service uses a deterministic template fallback. The provider call uses Windows `curl.exe` and a temporary config file so the API key is not present in process arguments.
+
+The bid payload contains criterion names, weights, normalised scores, ranks and status labels only. Request summaries contain reference, status, amount/availability bands, approval step/status values and project/category flags. Policy answers use seeded `approval_rules`, `roles`, `designations` and fixed manual guidance. Supplier summaries contain average evaluation score, evaluation count, on-time delivery rate and rejected invoice count. Names, raw prices, tax IDs, emails and confidential notes are excluded.
+
+Feature switches are in `config.example.php` under `ai.features`. `ai.rate_limit_per_hour`, `ai.prompt_max_chars` and `ai.response_max_chars` limit abuse and cost. `AiController` exposes the policy endpoint, AI audit page and AI health page. All AI output is labelled `AI-generated decision aid — verify before acting.` and cannot change records.
+
+### AI ethics and human oversight
+
+AI is an assistive explanation layer, not a decision maker. Deterministic scores and database state remain authoritative. A person must verify every output and perform approvals, awards or record changes. Prompts are minimized and structured, outputs are length-limited, calls are rate-limited and auditable, and raw supplier documents are never sent by the free-tier assistant.
 
 ## Hierarchy and account activation
 

@@ -63,6 +63,15 @@ Open `http://localhost/Procurement%20Management%20System/index.php?route=login`,
 - The rationale is generated from the scores only. If a hosted LLM is configured, it may phrase the rationale; no supplier names, prices or confidential figures are sent.
 - Open an evaluation to see the breakdown. **Award this bid** issues a purchase order; the system never awards automatically.
 
+## Embedded AI assistants
+
+- On an evaluation detail page, **Compare bids with AI** explains the stored ranking using anonymised criterion scores. The deterministic score table remains visible.
+- On a request detail page, **Explain this request** summarizes the request state, approval steps and budget position. It never invents approval actions.
+- On the dashboard and Admin console, the **Policy help** panel answers questions from seeded approval rules and role/designation data.
+- On a supplier detail page, **Summarise performance** combines evaluation, delivery and invoice figures and labels sparse evidence.
+
+Every AI response is labelled **AI-generated decision aid — verify before acting.** AI output cannot approve, reject, award or edit records. The system stores the response and model in the AI audit page for administrators. If Gemini is disabled or unavailable, the assistant uses a template fallback.
+
 ## Purchase orders and delivery
 
 Open **Purchase orders** to see orders. Open one to see items and delivery records, and use **Partial** or **Mark complete** to update delivery status. Suppliers receive notifications.

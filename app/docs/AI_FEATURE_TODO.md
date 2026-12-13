@@ -1,6 +1,6 @@
 # AI Feature TODO — Procurement Management System
 
-**Status:** Tier 1 and Tier 2 are implemented; the embedded copilot is not yet built.
+**Status:** Stages 1–4 and cross-cutting safeguards are implemented. Document extraction remains conditional.
 **Direction:** workflow-embedded, grounded AI assistant — **not** a general chatbot.
 **Last updated:** 13 December 2026.
 
@@ -32,13 +32,13 @@
 
 **Goal:** On the evaluation page, let an officer ask Gemini to compare scored bids and explain the ranking, using only scores and criterion metadata.
 
-- [ ] Add an `ai_outputs` table:
+- [x] Add an `ai_outputs` table:
   - `id`, `user_id`, `type`, `record_type`, `record_id`, `prompt_hash`, `response`, `model`, `created_at`.
   - Migration: `app/database/migrations/006_ai_outputs.sql`.
   - Update `schema.sql`.
   - **Done when:** table exists on fresh install and after migration.
 
-- [ ] Create `App\Services\AiAssistantService`:
+- [x] Create `App\Services\AiAssistantService`:
   - Methods: `bidComparison(int $tenderId): array`, `requestSummary(int $requestId): array`, `policyAnswer(string $question): array`.
   - Builds a sanitized payload: criterion names, weights, normalised scores, ranks, status labels — no supplier names or raw prices.
   - Calls Gemini with `responseMimeType = application/json` and a strict `responseSchema`.
@@ -46,19 +46,19 @@
   - Stores output in `ai_outputs` and writes an `audit_logs` entry.
   - **Done when:** unit test confirms sanitized payload, JSON schema and fallback path.
 
-- [ ] Add route `ai_bid_compare_post` to `index.php` pointing to `EvaluationController::comparePost()`.
+- [x] Add route `ai_bid_compare_post` to `index.php` pointing to `EvaluationController::comparePost()`.
   - Permission: `bids.evaluate`.
   - CSRF checked.
   - **Done when:** unauthorised users get a styled 403; valid users get a JSON/text result.
 
-- [ ] Add UI panel to `app/views/evaluation/show.php`:
+- [x] Add UI panel to `app/views/evaluation/show.php`:
   - Button **“Compare bids with AI”**.
   - Output area showing `AI-generated decision aid — verify before acting`.
   - Show bullet points from `points` and the `text` summary.
   - Keep the deterministic score table visible above it.
   - **Done when:** panel renders on evaluation detail and survives refresh from stored `ai_outputs`.
 
-- [ ] Test `app/tests/ai_bid_compare_flow.php`:
+- [x] Test `app/tests/ai_bid_compare_flow.php`:
   - Create temp users, tender, two bids, run evaluation.
   - Call the compare endpoint.
   - Assert output stored, audit entry present, no supplier names/prices in the Gemini payload.
@@ -71,12 +71,12 @@
 
 **Goal:** On a request detail page, summarize status, pending approvals and budget position.
 
-- [ ] Add route `ai_request_summary_post` → `RequestController::aiSummaryPost()`.
+- [x] Add route `ai_request_summary_post` → `RequestController::aiSummaryPost()`.
   - Permission: `requests.view_all` or owner.
-- [ ] Payload: request reference, status, total amount band, budget availability band, approval step names/statuses, project/category flags — **no requester name or confidential notes**.
-- [ ] UI button **“Explain this request”** on `app/views/request/show.php`.
-- [ ] Store output in `ai_outputs` with `record_type = procurement_request`.
-- [ ] Test: self-contained request flow plus summary endpoint.
+- [x] Payload: request reference, status, total amount band, budget availability band, approval step names/statuses, project/category flags — **no requester name or confidential notes**.
+- [x] UI button **“Explain this request”** on `app/views/request/show.php`.
+- [x] Store output in `ai_outputs` with `record_type = procurement_request`.
+- [x] Test: self-contained request flow plus summary endpoint.
   - **Done when:** summary matches the actual request state and never invents approvals.
 
 ---
@@ -85,12 +85,12 @@
 
 **Goal:** Answer internal questions about thresholds, required approvals and hierarchy.
 
-- [ ] Build a fixed internal knowledge base from `approval_rules`, `roles`, `designations` and the user manual — not free-form web data.
-- [ ] Add route `ai_policy_post` accessible to all authenticated users.
-- [ ] Sanitize questions: max length 300 characters, strip markup, reject empty input.
-- [ ] Response schema: `answer`, `rules` array, `sources` array.
-- [ ] UI: small help panel in the Admin console and dashboard.
-- [ ] Test: ask “Who approves a request of MWK 6,000,000?” and verify answer matches `approval_rules`.
+- [x] Build a fixed internal knowledge base from `approval_rules`, `roles`, `designations` and the user manual — not free-form web data.
+- [x] Add route `ai_policy_post` accessible to all authenticated users.
+- [x] Sanitize questions: max length 300 characters, strip markup, reject empty input.
+- [x] Response schema: `answer`, `rules` array, `sources` array.
+- [x] UI: small help panel in the Admin console and dashboard.
+- [x] Test: ask “Who approves a request of MWK 6,000,000?” and verify answer matches `approval_rules`.
   - **Done when:** answers are grounded in seeded rules and cite rule slugs.
 
 ---
@@ -99,11 +99,11 @@
 
 **Goal:** Combine evaluation history, delivery records and invoice status into a short assistive summary.
 
-- [ ] Add `AiAssistantService::supplierSummary(int $supplierId): array`.
-- [ ] Payload: average evaluation score, number of evaluations, on-time delivery rate, rejected invoices count — no supplier name or tax ID.
-- [ ] UI button on `app/views/supplier/view.php`.
-- [ ] Store output in `ai_outputs`.
-- [ ] Test with sample performance data.
+- [x] Add `AiAssistantService::supplierSummary(int $supplierId): array`.
+- [x] Payload: average evaluation score, number of evaluations, on-time delivery rate, rejected invoices count — no supplier name or tax ID.
+- [x] UI button on `app/views/supplier/view.php`.
+- [x] Store output in `ai_outputs`.
+- [x] Test with sample performance data.
   - **Done when:** summary matches stored figures and labels uncertainty when data is sparse.
 
 ---
@@ -124,14 +124,14 @@
 
 ## Cross-cutting tasks
 
-- [ ] Add an **AI audit page** listing `ai_outputs` with user, record, model and timestamp.
-- [ ] Add a config switch per feature: `ai.features.bid_compare`, `request_summary`, `policy`, `supplier_summary`.
-- [ ] Add rate limiting per user (e.g. 20 AI calls/hour).
-- [ ] Add prompt/response length limits to avoid abuse and cost spikes.
-- [ ] Add an **AI health check** page showing last successful Gemini call and last failure.
-- [ ] Add unit tests for payload sanitization — assert no emails, supplier names, raw prices or tax IDs in prompts.
-- [ ] Document all AI features in `app/docs/TECHNICAL_DOCUMENTATION.md` and `USER_MANUAL.md`.
-- [ ] Add an ethics note explaining human oversight, explainability and data handling.
+- [x] Add an **AI audit page** listing `ai_outputs` with user, record, model and timestamp.
+- [x] Add a config switch per feature: `ai.features.bid_compare`, `request_summary`, `policy`, `supplier_summary`.
+- [x] Add rate limiting per user (e.g. 20 AI calls/hour).
+- [x] Add prompt/response length limits to avoid abuse and cost spikes.
+- [x] Add an **AI health check** page showing last successful Gemini call and last failure.
+- [x] Add unit tests for payload sanitization — assert no emails, supplier names, raw prices or tax IDs in prompts.
+- [x] Document all AI features in `app/docs/TECHNICAL_DOCUMENTATION.md` and `USER_MANUAL.md`.
+- [x] Add an ethics note explaining human oversight, explainability and data handling.
 
 ## Explicitly out of scope for now
 
